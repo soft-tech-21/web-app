@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xây dựng Webapp với Claude AI – Lịch khai giảng</title>
-<meta name="description" content="Khóa học trực tuyến 2 buổi: HTML, CSS, JavaScript, đăng nhập bảo mật — tự xây webapp chạy thật cùng Claude AI và Google Apps Script. Xem lịch khai giảng và đăng ký.">
+<meta name="description" content="Khóa học trực tuyến 2 buổi: làm webapp Hello World, nâng cấp thành app trắc nghiệm có audio, video, rồi thêm đăng nhập bảo mật — cùng Claude AI và Google Apps Script. Xem lịch khai giảng và đăng ký.">
 <!-- Ảnh xem trước khi chia sẻ Facebook/Zalo: đổi địa chỉ cho đúng trang GitHub của bạn -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Xây dựng Webapp với Claude AI – Khóa học 2 buổi">
 <meta property="og:description" content="Tự xây webapp có đăng nhập, xác thực email, mật khẩu an toàn — chạy thật trên Google Apps Script. Khai giảng hằng tuần, đăng ký sớm giảm đến 20%.">
-<meta property="og:image" content="https://hoangvu-dev.github.io/khoa-hoc-webapp-online/banner-ngang.png">
-<meta property="og:url" content="https://hoangvu-dev.github.io/khoa-hoc-webapp-online/">
+<meta property="og:image" content="https://soft-tech-21.github.io/web-app/banner-ngang.png">
+<meta property="og:url" content="https://soft-tech-21.github.io/web-app/">
 <meta name="theme-color" content="#c96442">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@ const CAU_HINH = {
   API: window.API_URL || '',      // lấy từ config.js
   TEN_GV: 'Nguyễn Hoàng Vũ',
   HOC_PHI: '1.000.000đ',     // hiện khi chưa tải được lịch; có lịch thì lấy học phí thật của các lớp
-  LINK_TRANG: 'https://hoangvu-dev.github.io/khoa-hoc-webapp-online/',
+  LINK_TRANG: 'https://soft-tech-21.github.io/web-app/',
   DEMO: '',          // để trống = lấy link webapp mẫu từ Apps Script
   ZALO: '',          // vd '0901234567' → hiện nút nhắn Zalo
   EMAIL: '',         // vd 'ten@gmail.com'
@@ -83,7 +83,9 @@ const CAU_HINH = {
   .card h3 a { color: inherit; text-decoration: none; }
   .when { background: #fbf3ec; border-radius: 12px; padding: 10px 12px; }
   .when .d { font-weight: 800; color: var(--ac2); font-size: 16px; } .when .t { font-weight: 600; }
-  .sess { margin: 6px 0 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--muted); display: grid; gap: 3px; }
+  .sess { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+  .sess th, .sess td { text-align: left; padding: 6px 8px; border-top: 1px solid #f0e2d6; white-space: nowrap; }
+  .sess th { color: var(--ac2); font-weight: 700; width: 1%; } .sess td:last-child { text-align: right; font-weight: 700; color: var(--ink); }
   .badges { display: flex; gap: 6px; flex-wrap: wrap; }
   .bdg { font-size: 12.5px; font-weight: 700; border-radius: 99px; padding: 3px 10px; background: #e3f3e8; color: #2f7d4f; }
   .bdg.hot { background: #fde8e6; color: #b3261e; } .bdg.gold { background: #fff3d6; color: #8a5a00; }
@@ -103,8 +105,6 @@ const CAU_HINH = {
   .steps li { counter-increment: s; display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; }
   .steps li::before { content: counter(s); flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--ac); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 13px; }
   footer { text-align: center; color: var(--muted); font-size: 13.5px; padding: 24px 16px 40px; }
-  .share { background: #fff; border-radius: 14px; padding: 12px 14px; margin: 0 auto 14px; max-width: 620px; font-size: 13.5px; }
-  .share b { color: var(--ink); word-break: break-all; }
   footer .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
   /* hộp thoại */
   .ov { position: fixed; inset: 0; background: rgba(31,27,24,.55); display: none; align-items: flex-end; justify-content: center; z-index: 50; padding: 12px; }
@@ -131,7 +131,7 @@ const CAU_HINH = {
     <div>
       <span class="tag">🎓 Khóa học trực tuyến · 2 buổi · Khai giảng hằng tuần</span>
       <h1>Xây dựng Webapp với <em>Claude AI</em></h1>
-      <p class="sub"><span>HTML</span><i>·</i><span>CSS</span><i>·</i><span>JavaScript</span><i>·</i><span>Đăng nhập bảo mật</span></p>
+      <p class="sub"><span>Hello World</span><i>·</i><span>Trắc nghiệm</span><i>·</i><span>Audio, Video</span><i>·</i><span>Đăng nhập bảo mật</span></p>
       <div class="chips">
         <span class="chip"><span class="ic ai">AI</span>Claude AI</span>
         <span class="chip"><span class="ic gas">&lt;/&gt;</span>Google Apps Script</span>
@@ -139,7 +139,7 @@ const CAU_HINH = {
       </div>
       <div class="price"><b id="hp"></b><span id="ud"></span></div>
     </div>
-    <div class="gv"><img src="anh-giang-vien.jpg" alt="Giảng viên"><div><small>Giảng viên</small><b id="gv"></b></div></div>
+    <div class="gv"><img src="anh-giang-vien.jpg" alt="Người hướng dẫn"><div><small>Người hướng dẫn</small><b id="gv"></b></div></div>
   </div>
 </header>
 
@@ -148,12 +148,12 @@ const CAU_HINH = {
     <div class="demo">
       <div>
         <h3>👀 Xem thử webapp bạn sẽ tự làm được</h3>
-        <p>Sau 2 buổi, bạn có một webapp chạy thật: giao diện đẹp trên điện thoại, dữ liệu lưu trong Google Sheet, đăng nhập bằng email có mã xác thực, mật khẩu an toàn.</p>
+        <p>Sau 2 buổi, bạn có một app trắc nghiệm chạy thật: câu hỏi có audio, video, dữ liệu lưu trong Google Sheet, đăng nhập bằng email có mã xác thực, mật khẩu an toàn.</p>
         <div class="acts" style="flex-direction:row;flex-wrap:wrap;margin-top:12px">
           <a class="btn pri" id="demoBtn" href="#" target="_blank" rel="noopener">▶ Mở webapp mẫu</a>
         </div>
       </div>
-      <div class="mock"><div class="bar"><i></i><i></i><i></i></div><div class="bd"><b>Đăng nhập</b><div class="in">Email</div><div class="in">Mật khẩu 👁</div><div class="bt">Đăng nhập</div></div></div>
+      <div class="mock"><div class="bar"><i></i><i></i><i></i></div><div class="bd"><b>Câu 3/10</b><div class="in">🔊 ▶ ━━━━ 0:12</div><div class="in">A. Bonjour</div><div class="in" style="border-color:#2f9e6f;background:#e3f3e8;color:#2f7d4f;font-weight:700">B. Merci ✓</div><div class="bt">Câu tiếp →</div></div></div>
     </div>
   </section>
 
@@ -165,16 +165,16 @@ const CAU_HINH = {
   <section>
     <h2>📚 Bạn sẽ học gì</h2>
     <div class="learn">
-      <div><h3>Buổi 1 · Giao diện</h3><ul>
-        <li>HTML, CSS, JavaScript — mỗi thứ làm gì</li>
-        <li>Cấu trúc trang: header, nav, sidebar, main, footer</li>
+      <div><h3>Buổi 1 · Bắt tay làm ngay</h3><ul>
+        <li>Hello World: webapp đầu tiên và đưa lên mạng (deploy)</li>
+        <li>Nâng cấp thành app trắc nghiệm: câu hỏi lưu trong Google Sheet, tự chấm điểm</li>
+        <li>Gắn audio, video vào câu hỏi</li>
+        <li>Mỗi bước đều deploy lại để có link chạy thật</li></ul></div>
+      <div><h3>Buổi 2 · Hiểu sâu &amp; bảo mật</h3><ul>
+        <li>HTML, CSS, JavaScript và cấu trúc một trang web</li>
         <li>Gọi đúng tên ô nhập, nút, bảng, hộp thoại để ra lệnh cho Claude</li>
-        <li>Thực hành: dựng webapp và triển khai trên Apps Script</li></ul></div>
-      <div><h3>Buổi 2 · Tài khoản &amp; bảo mật</h3><ul>
-        <li>Đăng ký, xác thực email bằng mã OTP</li>
-        <li>Băm mật khẩu — không lưu mật khẩu thật</li>
-        <li>Đăng nhập, phiên làm việc, quên mật khẩu</li>
-        <li>Thực hành: nâng cấp chính webapp của buổi 1</li></ul></div>
+        <li>Đăng ký, xác thực email, băm mật khẩu, quên mật khẩu</li>
+        <li>Thực hành: thêm đăng nhập cho chính app trắc nghiệm</li></ul></div>
     </div>
   </section>
 
@@ -191,8 +191,6 @@ const CAU_HINH = {
 
 <footer>
   <div class="row" id="contact"></div>
-  <div class="share">Gửi trang này cho bạn bè: <b id="lt"></b> <button class="btn sm sec" id="cpPage">📋 Sao chép</button>
-    <div style="margin-top:4px">Nếu bấm link mà không mở được (thường gặp khi xem trong Facebook, Zalo hoặc Safari trên iPhone): sao chép link trên rồi dán vào thanh địa chỉ của Safari hoặc Chrome.</div></div>
   <div>© <span id="yr"></span> · Xây dựng Webapp với Claude AI</div>
 </footer>
 
@@ -207,7 +205,6 @@ const CAU_HINH = {
 
   $('#hp').textContent = 'Học phí ' + CAU_HINH.HOC_PHI; $('#ud').textContent = ''; $('#gv').textContent = CAU_HINH.TEN_GV;
   $('#yr').textContent = new Date().getFullYear();
-  $('#lt').textContent = CAU_HINH.LINK_TRANG.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
   function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 3200); }
   function copy(text) {
@@ -222,7 +219,6 @@ const CAU_HINH = {
     ta.remove();
     done ? ok() : prompt('Nhấn giữ để sao chép link:', text);
   }
-  $('#cpPage').onclick = () => copy(CAU_HINH.LINK_TRANG);
   function bindLink(a, url) { a.href = url; }
 
   // liên hệ
@@ -240,6 +236,15 @@ const CAU_HINH = {
   }
   if (CAU_HINH.DEMO) setDemo(CAU_HINH.DEMO);
 
+  /** "Thứ Ba, 08/12/2026" → "T3 · 08/12" (bảng lịch) hoặc "Thứ Ba 08/12/2026" (dòng khai giảng) */
+  function shortDay(t, full) {
+    t = String(t || '');
+    if (full) return t.replace(',', '');
+    const m = t.match(/(Thứ\s+(Hai|Ba|Tư|Năm|Sáu|Bảy)|Chủ\s+nhật)[,\s]*(\d{1,2}\/\d{1,2})/i);
+    if (!m) return t;
+    const so = { hai: 'T2', ba: 'T3', 'tư': 'T4', 'năm': 'T5', 'sáu': 'T6', 'bảy': 'T7' };
+    return (m[2] ? so[m[2].toLowerCase()] : 'CN') + ' · ' + m[3];
+  }
   function render(d) {
     if (!CAU_HINH.DEMO) setDemo(d.link_demo);
     if (d.ten_gv && !CAU_HINH.TEN_GV) $('#gv').textContent = d.ten_gv;
@@ -261,8 +266,9 @@ const CAU_HINH = {
           (k.so_cho ? (full ? '<span class="bdg hot">Hết chỗ</span>' : '<span class="bdg gold">Còn ' + k.con_cho + '/' + k.so_cho + ' chỗ</span>') : '') +
           '<span class="bdg">' + k.so_buoi + ' buổi online</span></div>' +
         '<h3><a data-i="' + i + '" href="#">' + esc(k.ten_khoa) + '</a></h3>' +
-        '<div class="when"><div class="d">🗓 Khai giảng ' + esc(k.khai_giang) + '</div><div class="t">⏰ ' + esc(k.gio) + '</div>' +
-          (k.lich && k.lich.length > 1 ? '<ul class="sess">' + k.lich.map((x, j) => '<li>Buổi ' + (j + 1) + ': ' + esc(x.ngay) + ' · ' + esc(x.gio) + '</li>').join('') + '</ul>' : '') + '</div>' +
+        '<div class="when"><div class="d">🗓 Khai giảng ' + esc(shortDay(k.khai_giang, true)) + '</div>' +
+          '<table class="sess"><tbody>' + ((k.lich && k.lich.length) ? k.lich : [{ ngay: k.khai_giang, gio: k.gio }]).map((x, j) =>
+            '<tr><th>Buổi ' + (j + 1) + '</th><td>' + esc(shortDay(x.ngay)) + '</td><td>' + esc(String(x.gio).replace(/\s*[–-]\s*/, '–')) + '</td></tr>').join('') + '</tbody></table></div>' +
         '<div class="fee">' + (k.gia_goc_text ? '<s>' + esc(k.gia_goc_text) + '</s>' : '') + '<b>' + esc(k.hoc_phi_text) + '</b>' +
           (k.giam_pct ? '<span class="now">Đang giảm ' + k.giam_pct + '%' + (k.han_gia_som_text ? ' đến hết ' + esc(k.han_gia_som_text) : '') + '</span>' : '') + '</div>' +
         '<a class="btn pri" data-i="' + i + '" href="#" style="margin-top:auto">' + (full ? 'Xem lớp' : 'Đăng ký lớp này →') + '</a>' +
