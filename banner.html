@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner chung – Xây dựng Webapp với Claude AI</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script>
+/* ===== Sửa chữ trên banner ở đây, rồi mở file này bằng trình duyệt và bấm "Tải PNG" ===== */
+const BANNER = {
+  TEN_GV: 'Nguyễn Hoàng Vũ',
+  LINK: 'soft-tech-21.github.io/web-app',     // link trang chung (không cần https://)
+  HOC_PHI: '1.000.000đ',
+  GIAM: 'Đăng ký sớm giảm đến 20%'
+};
+</script>
+<style>
+  body { margin: 0; background: #e9e4de; font-family: "Be Vietnam Pro", system-ui, sans-serif; padding: 24px; display: grid; gap: 24px; justify-items: center; }
+  .tools { display: flex; gap: 10px; flex-wrap: wrap; } .tools button { font: 700 15px "Be Vietnam Pro", sans-serif; padding: 10px 16px; border-radius: 10px; border: 0; background: #c96442; color: #fff; cursor: pointer; }
+  .bn { position: relative; overflow: hidden; color: #fff; background: linear-gradient(135deg, #b4502f, #c96442 40%, #d6961f); box-shadow: 0 10px 40px #0003; }
+  .bn::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 4% 100%, rgba(47,158,111,.6), transparent 42%), radial-gradient(circle at 90% 6%, rgba(255,255,255,.24), transparent 38%); }
+  .bn::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.13) 1.6px, transparent 1.7px); background-size: 26px 26px; }
+  .bn > * { position: relative; z-index: 1; }
+  .tag { display: inline-block; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.45); color: #fff6d6; border-radius: 99px; }
+  .tt { font-weight: 900; line-height: 1.08; text-shadow: 0 4px 14px rgba(80,25,5,.35); margin: 0; }
+  .tt em { font-style: normal; text-shadow: none; filter: drop-shadow(0 3px 8px rgba(80,25,5,.35)); background: linear-gradient(90deg, #fff3b0, #ffd36b 60%, #ffe9a8); -webkit-background-clip: text; background-clip: text; color: transparent; text-decoration: underline; text-decoration-color: rgba(255,224,130,.9); text-underline-offset: .12em; text-decoration-thickness: .07em; }
+  .sub { font-weight: 800; margin: 0; text-shadow: 0 2px 8px rgba(80,25,5,.3); }
+  .sub span:nth-of-type(1) { color: #ffe58a; } .sub span:nth-of-type(2) { color: #bff2d3; } .sub span:nth-of-type(3) { color: #cfe4ff; } .sub span:nth-of-type(4) { color: #ffd9c7; }
+  .sub i { font-style: normal; color: rgba(255,255,255,.6); margin: 0 .3em; }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; }
+  .chip { background: #fff; color: #231d19; border-radius: 14px; font-weight: 800; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 5px 16px rgba(80,25,5,.2); }
+  .ic { display: grid; place-items: center; color: #fff; font-weight: 900; border-radius: 8px; }
+  .ic.gas { background: #2f6fd0; } .ic.ai { background: #231d19; border-radius: 10px 10px 10px 3px; }
+  .ben { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-weight: 700; }
+  .ben li { display: flex; gap: 10px; align-items: center; } .ben b { width: 1.5em; height: 1.5em; border-radius: 50%; background: rgba(255,255,255,.95); color: #2f9e6f; display: grid; place-items: center; font-size: .8em; flex: none; }
+  .price { background: #fff7d6; color: #6b4300; border-radius: 16px; box-shadow: 0 6px 18px rgba(80,25,5,.22); display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
+  .price b { color: #b4502f; font-weight: 900; } .price span { font-weight: 800; color: #b3261e; }
+  .cta { background: #1f1b18; color: #fff; border-radius: 16px; box-shadow: 0 8px 22px rgba(0,0,0,.3); display: flex; align-items: center; gap: 14px; }
+  .cta small { display: block; color: #ffb38a; font-weight: 700; } .cta b { display: block; font-weight: 900; color: #fff3b0; letter-spacing: .01em; }
+  .cta .arr { margin-left: auto; background: #c96442; border-radius: 12px; font-weight: 900; display: grid; place-items: center; }
+  .app { background: #fff; color: #231d19; border-radius: 16px; overflow: hidden; box-shadow: 0 14px 36px rgba(60,20,5,.4); transform: rotate(-3deg); }
+  .app .bar { background: #f0e8e1; display: flex; gap: 6px; align-items: center; } .app .bar i { width: 11px; height: 11px; border-radius: 50%; background: #e2554a; } .app .bar i:nth-child(2) { background: #e9b23b; } .app .bar i:nth-child(3) { background: #3fb46d; }
+  .app .bar span { margin-left: 8px; background: #fff; border-radius: 6px; color: #9a8f84; flex: 1; }
+  .app .bd { display: grid; } .app h4 { margin: 0; font-weight: 900; } .app p { margin: 0; color: #7a6f66; }
+  .app .in { border: 1.5px solid #ddd5cc; border-radius: 9px; color: #9a8f84; display: flex; justify-content: space-between; }
+  .app .in.on { border-color: #2f9e6f; background: #e3f3e8; color: #2f7d4f; font-weight: 800; }
+  .app .aud { display: flex; align-items: center; gap: 10px; background: #f4efe9; border-radius: 99px; padding: 6px 12px; color: #7a6f66; font-size: .9em; }
+  .app .aud b { width: 26px; height: 26px; border-radius: 50%; background: #c96442; color: #fff; display: grid; place-items: center; font-size: 12px; }
+  .app .aud i { flex: 1; height: 5px; border-radius: 4px; background: linear-gradient(90deg, #c96442 35%, #ddd5cc 35%); }
+  .app .bt { background: #c96442; color: #fff; text-align: center; border-radius: 9px; font-weight: 800; }
+  .app .ok { background: #e3f3e8; color: #2f7d4f; border-radius: 99px; font-weight: 800; justify-self: start; }
+  .gv { position: absolute; background: #fff; border-radius: 18px; box-shadow: 0 14px 34px rgba(60,20,5,.4); transform: rotate(3deg); text-align: center; color: #231d19; overflow: hidden; }
+  .gv img { display: block; width: 100%; object-fit: cover; object-position: center 20%; }
+  .gv small { display: block; color: #b4502f; font-weight: 800; } .gv b { display: block; font-weight: 900; }
+
+  /* ---------- ngang 1200 × 630 ---------- */
+  #ngang { width: 1200px; height: 630px; }
+  #ngang .L { position: absolute; left: 56px; top: 44px; width: 640px; display: grid; gap: 16px; }
+  #ngang .tag { font-size: 15px; padding: 7px 16px; justify-self: start; }
+  #ngang .tt { font-size: 60px; } #ngang .sub { font-size: 24px; }
+  #ngang .chip { font-size: 18px; padding: 8px 14px; } #ngang .ic { width: 30px; height: 30px; font-size: 13px; }
+  #ngang .ben { font-size: 18px; grid-template-columns: 1fr 1fr; }
+  #ngang .price { padding: 10px 18px; justify-self: start; } #ngang .price b { font-size: 32px; } #ngang .price span { font-size: 19px; }
+  #ngang .cta { position: absolute; left: 56px; bottom: 34px; width: 700px; padding: 13px 16px 13px 20px; }
+  #ngang .cta small { font-size: 15px; } #ngang .cta b { font-size: 22px; white-space: nowrap; } #ngang .cta .arr { width: 50px; height: 50px; font-size: 26px; }
+  #ngang .app { position: absolute; right: 200px; top: 70px; width: 330px; }
+  #ngang .app .bar { padding: 9px 12px; } #ngang .app .bar span { font-size: 12px; padding: 3px 8px; }
+  #ngang .app .bd { padding: 18px; gap: 11px; } #ngang .app h4 { font-size: 22px; } #ngang .app p { font-size: 14px; }
+  #ngang .app .in { padding: 9px 12px; font-size: 15px; } #ngang .app .bt { padding: 10px; font-size: 16px; } #ngang .app .ok { font-size: 13px; padding: 4px 12px; }
+  #ngang .gv { right: 46px; bottom: 40px; width: 215px; padding-bottom: 12px; } #ngang .gv img { height: 220px; } #ngang .gv small { font-size: 14px; margin-top: 8px; } #ngang .gv b { font-size: 20px; }
+
+  /* ---------- vuông 1080 × 1080 ---------- */
+  #vuong { width: 1080px; height: 1080px; }
+  #vuong .L { position: absolute; left: 70px; top: 64px; right: 70px; display: grid; gap: 22px; }
+  #vuong .tag { font-size: 20px; padding: 9px 20px; justify-self: start; }
+  #vuong .tt { font-size: 86px; } #vuong .sub { font-size: 33px; }
+  #vuong .chip { font-size: 24px; padding: 11px 18px; } #vuong .ic { width: 40px; height: 40px; font-size: 17px; }
+  #vuong .ben { font-size: 25px; width: 520px; gap: 13px; position: absolute; left: 70px; top: 520px; }
+  #vuong .price { position: absolute; left: 70px; top: 814px; padding: 14px 24px; } #vuong .price b { font-size: 44px; } #vuong .price span { font-size: 25px; }
+  #vuong .cta { position: absolute; left: 70px; right: 70px; bottom: 60px; padding: 18px 20px 18px 28px; }
+  #vuong .cta small { font-size: 21px; } #vuong .cta b { font-size: 30px; white-space: nowrap; } #vuong .cta .arr { width: 70px; height: 70px; font-size: 36px; }
+  #vuong .app { position: absolute; right: 250px; top: 470px; width: 300px; }
+  #vuong .app .bar { padding: 9px 12px; } #vuong .app .bar span { font-size: 12px; padding: 3px 8px; }
+  #vuong .app .bd { padding: 12px 14px; gap: 7px; } #vuong .app .bd > :nth-child(6) { display: none; } #vuong .app h4 { font-size: 21px; } #vuong .app p { font-size: 13px; }
+  #vuong .app .in { padding: 8px 11px; font-size: 14px; } #vuong .app .bt { padding: 9px; font-size: 15px; } #vuong .app .ok { font-size: 12px; padding: 4px 11px; }
+  #vuong .gv { right: 70px; top: 462px; width: 230px; padding-bottom: 14px; } #vuong .gv img { height: 250px; } #vuong .gv small { font-size: 16px; margin-top: 10px; } #vuong .gv b { font-size: 22px; }
+</style>
+</head>
+<body>
+<div class="tools"><button data-dl="ngang">⬇ Tải PNG ngang 1200×630</button><button data-dl="vuong">⬇ Tải PNG vuông 1080×1080</button></div>
+
+<div class="bn" id="ngang">
+  <div class="L">
+    <span class="tag">🎓 Khóa học trực tuyến · 2 buổi · Khai giảng hằng tuần</span>
+    <h1 class="tt">Xây dựng Webapp<br>với <em>Claude AI</em></h1>
+    <p class="sub"><span>Hello World</span><i>·</i><span>Trắc nghiệm</span><i>·</i><span>Audio, Video</span><i>·</i><span>Bảo mật</span></p>
+    <div class="chips"><span class="chip"><span class="ic ai">AI</span>Claude AI</span><span class="chip"><span class="ic gas">&lt;/&gt;</span>Google Apps Script</span></div>
+    <ul class="ben"><li><b>✓</b>Không cần biết lập trình</li><li><b>✓</b>App trắc nghiệm chạy thật</li><li><b>✓</b>Câu hỏi có audio, video</li><li><b>✓</b>Đăng nhập · xác thực email</li></ul>
+    <div class="price"><b class="hp"></b><span class="gm"></span></div>
+  </div>
+  <div class="app"><div class="bar"><i></i><i></i><i></i><span>soft-tech-21.github.io/web-app</span></div>
+    <div class="bd"><span class="ok">📝 Câu 3/10 · ⏱ 04:12</span><h4>Nghe và chọn đáp án đúng</h4><div class="aud"><b>▶</b><i></i><span>0:12</span></div><div class="in">A. Bonjour</div><div class="in on">B. Merci <span>✓</span></div><div class="in">C. Au revoir</div><div class="bt">Câu tiếp theo →</div></div></div>
+  <div class="gv"><img src="anh-giang-vien.jpg" alt=""><small>Người hướng dẫn</small><b class="tg"></b></div>
+  <div class="cta"><div><small>📅 Xem lịch khai giảng &amp; đăng ký tại</small><b class="lk"></b></div><div class="arr">→</div></div>
+</div>
+
+<div class="bn" id="vuong">
+  <div class="L">
+    <span class="tag">🎓 Khóa học trực tuyến · 2 buổi · Khai giảng hằng tuần</span>
+    <h1 class="tt">Xây dựng Webapp<br>với <em>Claude AI</em></h1>
+    <p class="sub"><span>Hello World</span><i>·</i><span>Trắc nghiệm</span><i>·</i><span>Audio, Video</span><i>·</i><span>Bảo mật</span></p>
+    <div class="chips"><span class="chip"><span class="ic ai">AI</span>Claude AI</span><span class="chip"><span class="ic gas">&lt;/&gt;</span>Google Apps Script</span></div>
+  </div>
+  <ul class="ben"><li><b>✓</b>Không cần biết lập trình</li><li><b>✓</b>App trắc nghiệm chạy thật</li><li><b>✓</b>Câu hỏi có audio, video</li><li><b>✓</b>Đăng nhập · mật khẩu an toàn</li><li><b>✓</b>Học online qua Google Meet</li></ul>
+  <div class="price"><b class="hp"></b><span class="gm"></span></div>
+  <div class="app"><div class="bar"><i></i><i></i><i></i><span>soft-tech-21.github.io/web-app</span></div>
+    <div class="bd"><span class="ok">📝 Câu 3/10 · ⏱ 04:12</span><h4>Nghe và chọn đáp án đúng</h4><div class="aud"><b>▶</b><i></i><span>0:12</span></div><div class="in">A. Bonjour</div><div class="in on">B. Merci <span>✓</span></div><div class="in">C. Au revoir</div><div class="bt">Câu tiếp theo →</div></div></div>
+  <div class="gv"><img src="anh-giang-vien.jpg" alt=""><small>Người hướng dẫn</small><b class="tg"></b></div>
+  <div class="cta"><div><small>📅 Xem lịch khai giảng &amp; đăng ký tại</small><b class="lk"></b></div><div class="arr">→</div></div>
+</div>
+
+<script>
+  document.querySelectorAll('.hp').forEach(e => e.textContent = BANNER.HOC_PHI);
+  document.querySelectorAll('.gm').forEach(e => e.textContent = BANNER.GIAM);
+  document.querySelectorAll('.tg').forEach(e => e.textContent = BANNER.TEN_GV);
+  document.querySelectorAll('.lk').forEach(e => e.textContent = BANNER.LINK);
+  function load(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  document.querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => {
+    b.disabled = true; const t = b.textContent; b.textContent = 'Đang tạo…';
+    try {
+      if (!window.htmlToImage) await load('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js');
+      const el = document.getElementById(b.dataset.dl);
+      const url = await htmlToImage.toPng(el, { pixelRatio: 1, cacheBust: true });
+      const a = document.createElement('a'); a.href = url; a.download = 'banner-' + b.dataset.dl + '.png'; a.click();
+    } catch (e) { alert('Không tạo được ảnh. Hãy mở file này qua trang GitHub Pages (https://…github.io/…/banner.html) rồi thử lại.'); }
+    b.disabled = false; b.textContent = t;
+  });
+</script>
+</body>
+</html>
