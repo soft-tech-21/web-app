@@ -1187,8 +1187,8 @@ function courseForm(c) {
     return m ? { d: m[1], s: m[2].padStart(5, '0'), e: m[3].padStart(5, '0'), t: m[4] } : null;
   }).filter(Boolean);
   if (!rows.length && c.ngay_khai_giang) rows = [{ d: c.ngay_khai_giang, s: c.gio_bat_dau || '19:30', e: c.gio_ket_thuc || '21:30', t: 'Buổi 1' }];
-  if (!rows.length) rows = [{ d: '', s: '19:30', e: '21:30', t: 'Buổi 1: HTML, CSS, JavaScript & cấu trúc trang web — thực hành dựng giao diện' },
-    { d: '', s: '19:30', e: '21:30', t: 'Buổi 2: Đăng nhập, xác thực email, băm mật khẩu, quên mật khẩu — hoàn thiện webapp' }];
+  if (!rows.length) rows = [{ d: '', s: '19:30', e: '21:30', t: 'Buổi 1: Hello World → app trắc nghiệm → audio, video (deploy sau mỗi bước)' },
+    { d: '', s: '19:30', e: '21:30', t: 'Buổi 2: HTML, CSS, JavaScript, cấu trúc trang — thêm đăng nhập, mật khẩu an toàn' }];
   const rowHtml = (r, i) => '<div class="srow"><b>' + (i + 1) + '</b><input type="date" class="s_d" value="' + esc(r.d) + '"><input type="time" class="s_s" value="' + esc(r.s) + '">' +
     '<span>–</span><input type="time" class="s_e" value="' + esc(r.e) + '"><input class="s_t" value="' + esc(r.t) + '" placeholder="Nội dung buổi ' + (i + 1) + '">' +
     '<button type="button" class="small ghost s_x" title="Xóa buổi">×</button></div>';
@@ -1225,7 +1225,7 @@ function courseForm(c) {
     sec('🖼️ Hình ảnh', 's-purple') +
     '<div class="frow">' + f('c_ban', 'Banner ngang 1200×630 <span class="muted" style="font-weight:400">(trang đăng ký + email)</span>', c.banner_ngang, 'text', 'placeholder="Dán link file Drive"') +
       f('c_banv', 'Banner vuông 1080×1080 <span class="muted" style="font-weight:400">(đính kèm email, đăng Facebook)</span>', c.banner_vuong, 'text', 'placeholder="Dán link file Drive"') + '</div>' +
-    f('c_gv', 'Ảnh của bạn (giảng viên) <span class="muted" style="font-weight:400">— dùng cho banner tự động</span>', c.anh_giang_vien, 'text',
+    f('c_gv', 'Ảnh của bạn (người hướng dẫn) <span class="muted" style="font-weight:400">— dùng cho banner tự động</span>', c.anh_giang_vien, 'text',
       'placeholder="' + esc(c.anh_giang_vien_mac_dinh ? 'Để trống = dùng ảnh mặc định: ' + c.anh_giang_vien_mac_dinh : 'Dán link ảnh chân dung trên Drive') + '"') +
     (isNew ? '<p class="muted" style="font-size:13px">💡 Lưu khóa xong, bạn có thể bấm <b>🎨 Tạo banner tự động</b> để có ngay 2 banner theo ngày giờ của khóa.</p>'
       : '<button class="ghost" id="c_auto" style="margin-top:10px">🎨 Tạo banner tự động theo ngày giờ</button>') +
@@ -1644,7 +1644,7 @@ function drawTeacher(ctx, x, y, size, name, px, img) {
   }
   ctx.restore();
   ctx.fillStyle = '#fff3b0'; ctx.font = fnt(700, px * .72); ctx.textBaseline = 'alphabetic';
-  ctx.fillText('Giảng viên', x + size + px * .7, cy - px * .15);
+  ctx.fillText('Người hướng dẫn', x + size + px * .7, cy - px * .15);
   ctx.fillStyle = '#fff'; ctx.font = fnt(900, px * 1.1); ctx.fillText(name || '', x + size + px * .7, cy + px * 1.05);
 }
 function drawPhotoCard(ctx, x, y, w, h, img, name, px, deg) {
@@ -1672,7 +1672,7 @@ function drawPhotoCard(ctx, x, y, w, h, img, name, px, deg) {
 }
 function teacherWidth(ctx, size, name, px) {
   ctx.font = fnt(900, px * 1.1); const a = ctx.measureText(name || '').width;
-  ctx.font = fnt(600, px * .72); const b = ctx.measureText('Giảng viên').width;
+  ctx.font = fnt(600, px * .72); const b = ctx.measureText('Người hướng dẫn').width;
   return size + px * .7 + Math.max(a, b);
 }
 function drawFoot(ctx, x, y, px) {
@@ -1757,7 +1757,7 @@ async function bannerTool(courseId) {
       inp('b_top', 'Nhãn trên cùng', T.nhan_tren) + inp('b_title', 'Tiêu đề lớn', T.tieu_de) + inp('b_sub', 'Dòng phụ', T.phu_de) +
       inp('b_tools', 'Nhãn công cụ (cách nhau bằng dấu phẩy)', T.nhan) +
       '<div class="muted" style="font-size:12px;margin-top:4px">Biểu tượng cạnh nhãn: ' + (BD.logos && (BD.logos.apps_script || BD.logos.claude) ? 'đang dùng file logo trong Settings.' :
-        'đang dùng biểu tượng chung. Muốn in logo chính thức, dán link file logo vào Settings → <code>LOGO_APPS_SCRIPT</code>, <code>LOGO_CLAUDE</code> (theo quy định thương hiệu của Google/Anthropic).') + '</div>' + inp('b_gv', 'Tên giảng viên', T.ten_gv) +
+        'đang dùng biểu tượng chung. Muốn in logo chính thức, dán link file logo vào Settings → <code>LOGO_APPS_SCRIPT</code>, <code>LOGO_CLAUDE</code> (theo quy định thương hiệu của Google/Anthropic).') + '</div>' + inp('b_gv', 'Tên người hướng dẫn', T.ten_gv) +
       '<label for="b_style">Kiểu ảnh của bạn</label><select id="b_style">' +
         '<option value="the"' + (T.kieu_anh !== 'tron' ? ' selected' : '') + '>🖼️ Thẻ ảnh nửa người (thấy cả khung cảnh)</option>' +
         '<option value="tron"' + (T.kieu_anh === 'tron' ? ' selected' : '') + '>⭕ Khung tròn nhỏ (chỉ khuôn mặt)</option></select>' +
@@ -1871,7 +1871,7 @@ const SL_LAYOUT_VN = { noi_dung: 'Nội dung', bia: 'Trang bìa', chuong: 'Mở 
 const SL_COLORS = ['#c96442', '#2f6fd0', '#2f9e6f', '#8a4fd6', '#d6961f', '#d14f7a'];
 
 /** Các biến lấy từ khóa học đang gắn: [tên biến, mô tả] */
-const SL_VARS = [['ten_khoa', 'Tên khóa'], ['ten_gv', 'Giảng viên'], ['ngay', 'Ngày buổi 1'], ['gio', 'Giờ buổi 1'], ['so_buoi', 'Số buổi'],
+const SL_VARS = [['ten_khoa', 'Tên khóa'], ['ten_gv', 'Người hướng dẫn'], ['ngay', 'Ngày buổi 1'], ['gio', 'Giờ buổi 1'], ['so_buoi', 'Số buổi'],
   ['buoi1_ngay', 'Ngày buổi 1'], ['buoi1_gio', 'Giờ buổi 1'], ['buoi1_ten', 'Nội dung buổi 1'], ['buoi2_ngay', 'Ngày buổi 2'], ['buoi2_gio', 'Giờ buổi 2'], ['buoi2_ten', 'Nội dung buổi 2'],
   ['lich_hoc', 'Lịch các buổi (đặt riêng 1 dòng)'], ['link_hoc', 'Link vào lớp'], ['link_tai_lieu', 'Link tài liệu'], ['link_demo', 'Link webapp mẫu'], ['ten_demo', 'Tên webapp mẫu'],
   ['ds_demo', 'Các webapp mẫu (đặt riêng 1 dòng)'], ['link_dang_ky', 'Link đăng ký'], ['link_nop', 'Link nộp sản phẩm'], ['hoc_phi', 'Học phí hiện tại'], ['course_id', 'Mã khóa']];
@@ -2043,7 +2043,7 @@ async function viewSlides(reload) {
     '<div class="head"><h1>📽️ Slide bài giảng' + (lockC ? ' <span class="muted" style="font-weight:500;font-size:18px">· khóa ' + esc(lockC.course_id) + '</span>' : '') + '</h1><span class="sp"></span>' +
     '<button class="primary" id="slPlay">▶ Trình chiếu buổi ' + SL_BUOI + '</button>' +
     '<button id="slNew">＋ Thêm slide</button><button class="ghost" id="slSample" title="Nạp bộ slide mẫu 2 buổi">⟲ Slide mẫu</button></div>' +
-    (SL.mau_cu ? '<div class="alert warn" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:260px">⚠️ <b>Bộ slide trong sheet đang là bản mẫu cũ</b> — chưa có hình minh họa (khung trang, thành phần, ô nhập…) và/hoặc slide Lịch học tự lấy ngày giờ, link của khóa. Code mới không tự sửa nội dung slide của bạn.</span>' +
+    (SL.mau_cu ? '<div class="alert warn" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:260px">⚠️ <b>Đã có bộ slide mẫu mới</b> — buổi 1 làm ngay Hello World → app trắc nghiệm → audio, video (deploy sau mỗi bước), buổi 2 mới giải thích HTML/CSS/JS và bảo mật; có hình minh họa, lịch học tự cập nhật. Code mới không tự sửa nội dung slide của bạn.</span>' +
       '<button class="small" id="upHinh">🖼 Chỉ cập nhật hình minh họa</button><button class="small primary" id="upAll">⟲ Thay bằng bộ mẫu mới</button></div>' : '') +
 (SL.slides.length ? '' : '<div class="alert info">Chưa có slide nào. Bấm <b>⟲ Slide mẫu</b> để nạp bộ slide 2 buổi soạn sẵn, rồi sửa theo ý bạn.</div>') +
     '<div class="card sl-bar"><div class="tabs">' + buois.map(b => '<button data-buoi="' + b + '" class="' + (b === SL_BUOI ? 'on' : '') + '">Buổi ' + b +
@@ -2086,7 +2086,7 @@ async function viewSlides(reload) {
   $('#slSample').onclick = slSample;
   if ($('#upHinh')) $('#upHinh').onclick = async () => { loading(); const r = await api('adminUpgradeSampleSlides'); SL = r; toast(r.message); viewSlides(false); };
   if ($('#upAll')) $('#upAll').onclick = async () => {
-    if (!await confirmBox('Thay bằng bộ slide mẫu mới?', 'Xóa toàn bộ ' + SL.slides.length + ' slide hiện có và nạp bộ mẫu mới (31 slide, có hình minh họa và các chỗ tự lấy ngày giờ / link của khóa). Nếu bạn đã tự sửa slide nào, hãy chọn <b>Chỉ cập nhật hình minh họa</b> thay vì cách này.', 'Thay thế', true)) return;
+    if (!await confirmBox('Thay bằng bộ slide mẫu mới?', 'Xóa toàn bộ ' + SL.slides.length + ' slide hiện có và nạp bộ mẫu mới (36 slide, có hình minh họa và các chỗ tự lấy ngày giờ / link của khóa). Nếu bạn đã tự sửa slide nào, hãy chọn <b>Chỉ cập nhật hình minh họa</b> thay vì cách này.', 'Thay thế', true)) return;
     loading(); const r = await api('adminLoadSampleSlides', true); SL = r; toast('Đã nạp bộ slide mẫu mới'); viewSlides(false); };
   document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => slPresent(list, Number(b.dataset.play)));
   document.querySelectorAll('[data-sed]').forEach(b => b.onclick = () => slideForm(SL.slides.find(s => s.id === b.dataset.sed)));
@@ -2219,7 +2219,7 @@ function sendSlidesUI(id) {
 
 async function slSample() {
   const has = SL.slides.length;
-  modal('<h2>⟲ Nạp slide mẫu</h2><p>Bộ slide mẫu gồm 31 slide cho 2 buổi (ngày giờ, đường link tự lấy từ khóa học): HTML/CSS/JS, cấu trúc trang, ô nhập liệu, thực hành Apps Script; đăng ký, băm mật khẩu, đăng nhập, quên mật khẩu, chống dò.</p>' +
+  modal('<h2>⟲ Nạp slide mẫu</h2><p>Bộ slide mẫu gồm 36 slide cho 2 buổi (ngày giờ, đường link tự lấy từ khóa học). Buổi 1 làm ngay: Hello World → app trắc nghiệm → audio, video, deploy sau mỗi bước. Buổi 2: HTML/CSS/JS, cấu trúc trang, thành phần, ô nhập; đăng ký, băm mật khẩu, đăng nhập, quên mật khẩu, chống dò.</p>' +
     (has ? '<div class="alert warn">Bạn đang có ' + has + ' slide. Chọn <b>Thêm vào cuối</b> để giữ slide cũ, hoặc <b>Thay thế tất cả</b> để xóa slide cũ.</div>' : '') +
     (has ? '<p style="font-size:13.5px">🖼 <b>Chỉ muốn có hình minh họa mới</b> (khung trang, thành phần, ô nhập, kết quả HTML, trước/sau CSS)? Bấm <b>Cập nhật hình minh họa</b> — chỉ ghi đè 5 slide mẫu có tiêu đề trùng, các slide khác giữ nguyên.</p>' : '') +
     '<div class="act"><button class="ghost" id="smNo">Hủy</button>' + (has ? '<button id="smUp">🖼 Cập nhật hình minh họa</button><button id="smAdd">Thêm vào cuối</button><button class="danger" id="smRep">Thay thế tất cả</button>' : '<button class="primary" id="smAdd">Nạp slide mẫu</button>') + '</div>');
