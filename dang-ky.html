@@ -1,1 +1,626 @@
-a
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="config.js"></script>
+
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #f4f1ec; --card: #ffffff; --ink: #1f1f1f; --muted: #6b6b6b; --line: #e6e0d8;
+    --accent: #c96442; --accent-ink: #ffffff; --ok: #2f7d4f; --warn: #a15c00; --err: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 "Segoe UI", Roboto, Arial, sans-serif; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+  .card { background: var(--card); border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,.06); margin-bottom: 16px; }
+  .banner { width: 100%; border-radius: 12px; display: block; margin-bottom: 16px; }
+  h1 { font-size: 22px; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .meta { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 14px 0 4px; }
+  .meta b { font-weight: 600; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #f3e9e2; color: var(--accent); font-size: 13px; font-weight: 600; }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
+  input[type=text], input[type=email], input[type=tel], select {
+    width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 16px; background: #fff; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 14px; }
+  .check input { margin-top: 4px; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 10px; padding: 13px 18px; }
+  .btn { background: var(--accent); color: var(--accent-ink); font-weight: 600; width: 100%; margin-top: 18px; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .link { background: none; color: var(--accent); padding: 6px 0; text-decoration: underline; }
+  .msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 14px; display: none; }
+  .msg.show { display: block; }
+  .msg.err { background: #fdecea; color: var(--err); }
+  .msg.ok { background: #e8f5ec; color: var(--ok); }
+  .msg.info { background: #fff6e5; color: var(--warn); }
+  .otp { letter-spacing: 10px; text-align: center; font-size: 26px !important; font-weight: 700; }
+  .qr { text-align: center; margin: 8px 0 16px; }
+  .qr img { width: 260px; max-width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .row span { color: var(--muted); font-size: 14px; }
+  .row b { flex: 1; text-align: right; word-break: break-all; }
+  .row .sp { width: 0; }
+  .copy { background: #f3e9e2; color: var(--accent); padding: 6px 10px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .wait { display: flex; align-items: center; gap: 10px; justify-content: center; color: var(--muted); font-size: 14px; margin-top: 14px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: .25 } 50% { opacity: 1 } }
+  .done { text-align: center; }
+  .done .big { font-size: 56px; line-height: 1; margin-bottom: 8px; }
+  .course-item { display: block; text-decoration: none; color: inherit; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-top: 10px; }
+  .course-item:hover { border-color: var(--accent); }
+  .steps { display: flex; gap: 6px; margin: 0 0 16px; }
+  .steps div { flex: 1; height: 4px; border-radius: 4px; background: var(--line); }
+  .steps div.on { background: var(--accent); }
+  .foot { text-align: center; font-size: 12px; color: var(--muted); margin-top: 20px; }
+  .hidden { display: none !important; }
+
+  /* ---- màn hình chọn khóa ---- */
+  .hero { border-radius: 20px; padding: 30px 24px; color: #fff; margin-bottom: 18px;
+    background: radial-gradient(circle at 85% 15%, rgba(255,255,255,.25), transparent 40%), linear-gradient(135deg, #c96442 0%, #d6961f 55%, #2f9e6f 100%); }
+  .hero h1 { font-size: 26px; margin: 0 0 6px; }
+  .hero p { margin: 0; opacity: .92; }
+  .hero .tags { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .hero .tags span { background: rgba(255,255,255,.2); padding: 4px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; }
+  .clist { display: grid; gap: 14px; }
+  .citem { display: block; text-decoration: none; color: inherit; background: #fff; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,.06); transition: transform .15s, box-shadow .15s; }
+  .citem:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,.10); }
+  .citem .cmain { display: block; text-decoration: none; color: inherit; }
+  .cdemo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 18px 0; }
+  .cdemo span { font-size: 13.5px; font-weight: 700; color: var(--ink); width: 100%; }
+  .cdemo a { text-decoration: none; font-weight: 700; font-size: 14px; background: #fff; border: 1.5px solid; border-radius: 10px; padding: 7px 12px; }
+  .cdemo a:hover { background: #faf6f1; }
+  .citem .top { display: flex; gap: 14px; align-items: center; padding: 18px; color: #fff; }
+  .citem .date { flex: 0 0 64px; height: 68px; border-radius: 14px; background: rgba(255,255,255,.95); text-align: center; padding-top: 6px; }
+  .citem .date b { display: block; font-size: 26px; line-height: 1.1; }
+  .citem .date span { font-size: 12px; font-weight: 700; text-transform: uppercase; }
+  .citem .ttl { font-weight: 700; font-size: 17px; line-height: 1.35; }
+  .citem .sub { font-size: 13px; opacity: .92; margin-top: 2px; }
+  .citem .bot { padding: 14px 18px 18px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips span { background: #f5f1ec; border-radius: 99px; padding: 4px 11px; font-size: 13px; }
+  .seat { height: 7px; background: #efe9e1; border-radius: 7px; overflow: hidden; margin-top: 12px; }
+  .seat i { display: block; height: 100%; border-radius: 7px; }
+  .cta { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .cta .go { color: #fff; font-weight: 700; padding: 9px 16px; border-radius: 10px; font-size: 14px; }
+  .empty { text-align: center; padding: 34px 20px; }
+  .empty .big { font-size: 46px; }
+  .chead { border-radius: 16px; overflow: hidden; padding: 0; }
+  .chead .band { padding: 20px 24px; color: #fff; }
+  .chead .band h1 { color: #fff; margin: 8px 0 0; }
+  .chead .band .pill { background: rgba(255,255,255,.22); color: #fff; }
+  .chead .inner { padding: 6px 24px 20px; }
+  textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font: inherit; min-height: 80px; }
+
+  /* ---- trang thanh toán ---- */
+  .chead-mini { color: #fff; border-radius: 14px; padding: 12px 16px; margin-bottom: 12px; }
+  .chead-mini b { display: block; font-size: 15px; line-height: 1.35; }
+  .chead-mini span { font-size: 13px; opacity: .9; }
+  .paycard { padding-top: 18px; }
+  .paycard .qr { margin: 6px 0 10px; }
+  .paycard .qr img { width: 240px; }
+  @media (max-height: 700px) { .paycard .qr img { width: 200px; } }
+  .pstat { background: #fff8ec; border: 1px solid #f3dfb8; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+  .ptop { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+  .ptop b { flex: 1; }
+  #ptime { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
+  .pdot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s infinite; flex: 0 0 auto; }
+  .pbar { height: 10px; background: #efe6da; border-radius: 10px; overflow: hidden; margin: 10px 0 8px; }
+  .pbar i { display: block; height: 100%; width: 6%; border-radius: 10px; transition: width 1s linear, background .4s;
+    background: repeating-linear-gradient(-45deg, var(--accent) 0 10px, rgba(255,255,255,.25) 10px 20px), var(--accent);
+    background-blend-mode: overlay; background-size: 28px 28px; animation: stripes .8s linear infinite; }
+  @keyframes stripes { to { background-position: 28px 0; } }
+  .psteps { display: flex; gap: 6px; flex-wrap: wrap; }
+  .psteps span { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: #efe6da; color: #8a7f74; font-weight: 600; }
+  .psteps span.on { background: var(--accent); color: #fff; }
+  .phint { font-size: 12.5px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+  .pstat.done { background: #e8f5ec; border-color: #bfe3cb; }
+  .pstat.done .pbar i { background: #2f7d4f; animation: none; }
+  .pstat.done .pdot { background: #2f7d4f; animation: none; }
+  .pstat.done .psteps span.on { background: #2f7d4f; }
+  .pstat.done #pmsg { color: #2f7d4f; }
+
+  .chead-mini { display: flex; align-items: center; gap: 12px; }
+  .chead-mini img { width: 84px; height: 44px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  .chead-mini div { min-width: 0; }
+  .chead-mini div b { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .chead-mini div span { white-space: nowrap; font-size: 12.5px; }
+  .dbanner { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); }
+  .dbanner img { width: 100%; border-radius: 12px; display: block; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+  .dact { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .dbtn { display: inline-block; text-decoration: none; background: #f3e9e2; color: var(--accent); font-weight: 600; font-size: 14px; padding: 9px 14px; border-radius: 10px; border: 0; cursor: pointer; font-family: inherit; }
+  .dbtn.fb { background: #1877f2; color: #fff; }
+
+  s.old { color: #9a9086; font-weight: 500; font-size: .85em; }
+  .early { margin-top: 14px; background: linear-gradient(135deg, #fff3dc, #ffe6d6); border: 1px solid #f3d3a8; border-radius: 12px; padding: 10px 14px; font-size: 14px; color: #7a4a12; }
+  .early .cd { margin-top: 4px; font-size: 13px; }
+  .early .cd span { display: inline-block; min-width: 26px; text-align: center; background: #fff; border-radius: 6px; padding: 1px 4px; font-weight: 800; color: var(--accent); margin: 0 2px; }
+  .demo { margin-top: 16px; background: linear-gradient(135deg, #eef5ff, #f3ecff); border: 1px solid #d6e2fb; border-radius: 14px; padding: 14px 16px; }
+  .demo b { display: block; margin-bottom: 8px; }
+  .demo a { display: flex; align-items: center; gap: 10px; text-decoration: none; background: #fff; color: #1f3f86; font-weight: 700; border-radius: 10px; padding: 10px 14px; margin-top: 8px; border: 1px solid #d6e2fb; }
+  .demo a:hover { border-color: #2f6fd0; } .demo a span { margin-left: auto; font-size: 13px; color: #2f6fd0; white-space: nowrap; }
+  .demo p { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+  .sched { margin: 14px 0 4px; display: grid; gap: 8px; }
+  .sched > div > div { display: block; background: none; padding: 0; }
+  .sched > div { display: flex; gap: 12px; align-items: flex-start; background: #faf7f3; border-radius: 10px; padding: 9px 12px; }
+  .sched i { flex: 0 0 auto; font-style: normal; font-weight: 800; color: #fff; background: var(--accent); border-radius: 8px; padding: 2px 8px; font-size: 13px; margin-top: 2px; }
+  .sched b { display: block; font-size: 14.5px; line-height: 1.35; } .sched span { font-size: 13.5px; color: var(--muted); }
+  .tiers { margin-top: 8px; font-size: 13px; display: grid; gap: 2px; } .tiers .off { color: #a99f94; text-decoration: line-through; }
+  .cpn { margin-top: 12px; } .cpn .row2 { display: flex; gap: 8px; } .cpn input { text-transform: uppercase; font-family: Consolas, monospace; }
+  .cpn button { background: #f3e9e2; color: var(--accent); font-weight: 700; white-space: nowrap; }
+  .cpok { margin-top: 8px; background: #e8f5ec; color: var(--ok); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+  .ebadge { margin-top: 10px; display: inline-block; background: #fff3dc; color: #9a5b00; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="app"></div>
+  <p class="foot">Khóa học độc lập, không liên kết với Anthropic hay Google.</p>
+</div>
+
+<script type="text/plain" id="mainjs">
+const DATA = window.__DATA;
+const BASE_URL = location.origin + location.pathname;
+const app = document.getElementById('app');
+new MutationObserver(() => startCountdowns()).observe(app, { childList: true });
+let pollTimer = null;
+
+/* ---------- tiện ích ---------- */
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+/** Gọi máy chủ: trên Apps Script dùng google.script.run; trên GitHub Pages gửi POST tới link /exec (window.API_URL) */
+function rawCall(fn, args) {
+  if (window.google && google.script && google.script.run) {
+    return new Promise((resolve, reject) => { google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args); });
+  }
+  if (!window.API_URL || /DAN_MA/.test(window.API_URL)) return Promise.reject(new Error('Chưa cấu hình link API (API_URL) của Apps Script.'));
+  return fetch(window.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow' })
+    .then(r => r.text())
+    .then(t => { let d; try { d = JSON.parse(t); } catch (e) { throw new Error('Máy chủ trả về dữ liệu lạ — kiểm tra link API và quyền truy cập “Bất kỳ ai” của bản triển khai.'); }
+      if (d && d.__err) throw new Error(d.__err); return d ? d.result : null; },
+      e => { throw new Error(/Failed to fetch|NetworkError|Load failed/i.test(String(e && e.message)) ? 'Không kết nối được máy chủ, vui lòng kiểm tra mạng và thử lại.' : (e && e.message || e)); });
+}
+function call(fn, ...args) { return rawCall(fn, args); }
+function msg(el, text, type) { el.textContent = text || ''; el.className = 'msg ' + (type || 'err') + (text ? ' show' : ''); }
+function store(key, val) { try { val == null ? sessionStorage.removeItem(key) : sessionStorage.setItem(key, val); } catch (e) {} }
+function load(key) { try { return sessionStorage.getItem(key); } catch (e) { return null; } }
+function stepBar(n) { return '<div class="steps">' + [1,2,3].map(i => '<div class="' + (i <= n ? 'on' : '') + '"></div>').join('') + '</div>'; }
+const course = DATA.course;
+const KEY = course ? 'reg_' + course.course_id : null;
+
+/* ---------- màu & khung thông tin khóa ---------- */
+const PALETTE = [['#c96442', '#e08a5f'], ['#2f6fd0', '#5b9bf0'], ['#2f9e6f', '#52c290'], ['#8a4fd6', '#b07ef0'],
+                 ['#d6961f', '#efbb4f'], ['#d14f7a', '#ef7fa2'], ['#1f9aa8', '#4cc3cf']];
+function colors(id) { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
+function grad(id) { const c = colors(id); return 'linear-gradient(135deg,' + c[0] + ',' + c[1] + ')'; }
+const MONTHS = ['', 'Th1', 'Th2', 'Th3', 'Th4', 'Th5', 'Th6', 'Th7', 'Th8', 'Th9', 'Th10', 'Th11', 'Th12'];
+function dayMonth(ngay) { const m = String(ngay || '').match(/(\d{2})\/(\d{2})/); return m ? [m[1], MONTHS[Number(m[2])]] : ['--', '']; }
+
+function courseHeader() {
+  const col = colors(course.course_id)[0];
+  if (col) document.documentElement.style.setProperty('--accent', col);
+  if (DATA.gon) return ghHeader();
+  return '<div class="card chead">' +
+    '<div class="band" style="background:' + grad(course.course_id) + '"><span class="pill">' + esc(course.course_id) + '</span>' +
+    '<h1>' + esc(course.ten_khoa) + '</h1></div><div class="inner">' +
+    (course.banner ? '<img class="banner" src="' + esc(course.banner) + '" alt="" style="margin-top:16px">' : '') +
+    (course.mo_ta ? '<p class="muted" style="margin:14px 0 0">' + esc(course.mo_ta) + '</p>' : '') +
+    schedHtml(course) +
+    '<div class="meta">' +
+      ((course.lich || []).length > 1 ? '' : '<span>📅</span><b>' + esc(course.ngay) + '</b><span>⏰</span><b>' + esc(course.gio) + ' (giờ Việt Nam)</b>') +
+      '<span>💳</span><b>' + priceHtml(course) + '</b>' +
+      (course.con_cho != null ? '<span>👥</span><b>Còn ' + course.con_cho + ' chỗ</b>' : '') +
+    '</div>' + earlyBox(course) + demoBox(course) + '</div></div>';
+}
+
+/** Mở từ trang chung (GitHub): khách đã xem đủ thông tin ở đó, nên chỉ nhắc lại tên lớp, ngày giờ, học phí rồi vào thẳng form */
+function ghHeader() {
+  const l = course.lich || [];
+  const when = l.length ? l[0].ngay + ' · ' + l[0].gio : course.ngay + ' · ' + course.gio;
+  return '<div class="card chead"><div class="band" style="background:' + grad(course.course_id) + ';padding:14px 18px">' +
+    '<h1 style="font-size:20px;margin:0">' + esc(course.ten_khoa) + '</h1>' +
+    '<div style="opacity:.95;margin-top:4px;font-size:14.5px">🗓 Khai giảng ' + esc(when) + (l.length > 1 ? ' · ' + l.length + ' buổi' : '') + '</div></div>' +
+    '<div class="inner" style="padding:10px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between">' +
+    '<span>💳 <b>' + priceHtml(course) + '</b>' + (course.gia_goc ? ' <span class="muted" style="font-size:13px">(giảm ' + (course.giam_pct || '') + '% đến hết ' + esc(course.han_gia_som_text) + ')</span>' : '') + '</span>' +
+    (DATA.link_chung ? '<a href="' + esc(DATA.link_chung) + '" style="font-size:13.5px">← Xem lịch các lớp khác</a>' : '') + '</div></div>';
+}
+
+/** Lịch nhiều buổi */
+function schedHtml(c) {
+  const l = c.lich || [];
+  if (l.length < 2) return '';
+  return '<div class="sched">' + l.map((x, i) => '<div><i>B' + (i + 1) + '</i><div><b>' + esc(x.ten) + '</b><span>📅 ' + esc(x.ngay) + ' · ⏰ ' + esc(x.gio) + '</span></div></div>').join('') + '</div>';
+}
+/** Link webapp mẫu: người xem bấm để thấy kết quả thực tế trước khi đăng ký */
+function demoBox(c) {
+  const d = c.demos || [];
+  if (!d.length) return '';
+  return '<div class="demo"><b>👀 Xem trước webapp bạn sẽ tự làm được sau khóa học</b>' +
+    d.map(x => '<a href="' + esc(x.link) + '" target="_blank" rel="noopener">▶ ' + esc(x.ten) + '<span>Mở thử →</span></a>').join('') +
+    '<p>Mở ở tab mới, dùng thử thoải mái rồi quay lại trang này để đăng ký.</p></div>';
+}
+function priceHtml(c) {
+  return (c.gia_goc ? '<s class="old">' + esc(c.gia_goc_text) + '</s> ' : '') + esc(c.hoc_phi_text);
+}
+function earlyBox(c) {
+  const tiers = c.moc_uu_dai || [];
+  if (!c.gia_goc && !tiers.some(t => t.con_hieu_luc)) return '';
+  return '<div class="early"><div><b>🏷️ ' + esc(c.uu_dai_text || 'Ưu đãi đăng ký sớm') + '</b>' + (c.gia_goc ? ' · tiết kiệm ' + esc(String(c.gia_goc - c.hoc_phi).replace(/\B(?=(\d{3})+(?!\d))/g, '.')) + 'đ' : '') + '</div>' +
+    (c.han_gia_som ? '<div class="cd" data-deadline="' + esc(c.han_gia_som) + '">Giá này còn <span>--</span> ngày <span>--</span> giờ <span>--</span> phút</div>' : '') +
+    (tiers.length ? '<div class="tiers">' + tiers.map(t => '<div class="' + (t.con_hieu_luc ? '' : 'off') + '">• Đăng ký trước ' + t.ngay + ' ngày (đến hết ' + esc(t.den_het.slice(0, 5)) + '): giảm ' + t.pct + '% → ' + esc(t.gia) + '</div>').join('') + '</div>' : '') +
+    '</div>';
+}
+function startCountdowns() {
+  const els = document.querySelectorAll('[data-deadline]');
+  if (!els.length) return;
+  const tick = () => els.forEach(el => {
+    const end = new Date(el.dataset.deadline + 'T23:59:59+07:00').getTime(), ms = Math.max(0, end - Date.now());
+    const d = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), mm = Math.floor(ms % 36e5 / 6e4);
+    const s = el.querySelectorAll('span'); s[0].textContent = d; s[1].textContent = hh; s[2].textContent = mm;
+    if (!ms) el.textContent = 'Ưu đãi đã kết thúc — tải lại trang để xem giá mới';
+  });
+  tick(); clearInterval(window.__cd); window.__cd = setInterval(tick, 30000);
+}
+
+function courseItem(c) {
+  const col = colors(c.course_id)[0], dm = dayMonth(c.ngay);
+  const pct = c.so_cho ? Math.max(4, Math.round((c.so_cho - c.con_cho) / c.so_cho * 100)) : 0;
+  const seats = c.so_cho ? '<div class="seat"><i style="width:' + pct + '%;background:' + grad(c.course_id) + '"></i></div>' : '';
+  const href = esc(BASE_URL + '?course=' + encodeURIComponent(c.course_id));
+  const demos = c.demos || [];
+  return '<div class="citem"><a class="cmain" href="' + href + '">' +
+    '<div class="top" style="background:' + grad(c.course_id) + '">' +
+      '<div class="date" style="color:' + col + '"><b>' + esc(dm[0]) + '</b><span>' + esc(dm[1]) + '</span></div>' +
+      '<div><div class="ttl">' + esc(c.ten_khoa) + '</div><div class="sub">' + esc(c.ngay) + '</div></div></div></a>' +
+    (demos.length ? '<div class="cdemo"><span>👀 Xem thử webapp bạn sẽ làm được:</span>' +
+      demos.map(d => '<a href="' + esc(d.link) + '" target="_blank" rel="noopener" style="color:' + col + ';border-color:' + col + '55">▶ ' + esc(d.ten) + '</a>').join('') + '</div>' : '') +
+    '<a class="cmain" href="' + href + '">' +
+    '<div class="bot"><div class="chips"><span>⏰ ' + esc(c.gio) + '</span><span>💻 Trực tuyến</span>' +
+      ((c.lich || []).length > 1 ? '<span>🗓️ ' + c.lich.length + ' buổi</span>' : '') +
+      (c.con_cho != null ? '<span>👥 Còn ' + c.con_cho + ' chỗ</span>' : '') + '</div>' + seats +
+      (c.gia_goc ? '<div class="ebadge">🏷️ Giảm ' + (c.giam_pct || '') + '% nếu đăng ký đến hết ' + esc(c.han_gia_som_text) + '</div>' : '') +
+      '<div class="cta"><b style="font-size:18px;color:' + col + '">' + priceHtml(c) + '</b>' +
+      '<span class="go" style="background:' + grad(c.course_id) + '">Đăng ký ngay →</span></div></div></a></div>';
+}
+
+function otherCourses(list, title) {
+  if (!list || !list.length) return '';
+  return '<h2 style="margin:22px 4px 12px">' + esc(title) + '</h2><div class="clist">' + list.map(courseItem).join('') + '</div>';
+}
+
+/* ---------- các màn hình ---------- */
+function viewList() {
+  app.innerHTML = '<div class="hero"><h1>🎓 Khóa học trực tuyến</h1>' +
+    '<p>' + esc(DATA.gioi_thieu || 'Tự tay xây dựng webapp của riêng bạn với Claude AI và Google Apps Script.') + '</p>' +
+    '<div class="tags"><span>👩‍🏫 Giáo viên</span><span>🧑‍🎓 Học sinh</span><span>🙋 Mọi người</span></div></div>' +
+    (DATA.courses.length ? otherCourses(DATA.courses, 'Chọn khóa học') :
+      '<div class="card empty"><div class="big">🗓️</div><h2>Chưa có khóa nào mở đăng ký</h2><p class="muted" style="margin:0">Hãy theo dõi fanpage để biết lịch khóa tiếp theo nhé!</p></div>');
+}
+
+function viewSubmit() {
+  app.innerHTML = courseHeader() + '<div class="card"><h2>🧩 Nộp sản phẩm của bạn</h2>' +
+    '<p class="muted" style="margin-top:0">Dán link webapp bạn đã làm trong khóa học (link /exec). Dùng đúng email bạn đã đăng ký.</p>' +
+    '<form id="f" novalidate>' +
+      '<label for="email">Email đã đăng ký</label><input type="email" id="email" autocomplete="email">' +
+      '<label for="ten">Tên sản phẩm</label><input type="text" id="ten" placeholder="Vd. Webapp quản lý lớp học có đăng nhập">' +
+      '<label for="link">Link sản phẩm</label><input type="text" id="link" placeholder="https://script.google.com/macros/s/.../exec">' +
+      '<label for="mota">Mô tả ngắn (không bắt buộc)</label><textarea id="mota" placeholder="Dành cho ai, có bao nhiêu câu, tính năng gì…"></textarea>' +
+      '<button class="btn" id="go" type="submit">Nộp sản phẩm</button><div class="msg" id="m"></div></form></div>';
+  const f = document.getElementById('f'), m = document.getElementById('m'), go = document.getElementById('go');
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    go.disabled = true; msg(m, '');
+    try {
+      const r = await call('submitProduct', { course_id: course.course_id, email: f.email.value, ten_san_pham: f.ten.value, link: f.link.value.trim(), mo_ta: f.mota.value });
+      if (!r.ok) { msg(m, r.message); return; }
+      msg(m, '🎉 ' + r.message, 'ok'); f.ten.value = ''; f.link.value = ''; f.mota.value = '';
+    } catch (err) { msg(m, 'Không kết nối được máy chủ (' + (err && err.message || err) + '). Vui lòng thử lại.'); }
+    finally { go.disabled = false; }
+  };
+}
+
+function viewClosed() {
+  const text = {
+    FULL: 'Khóa học đã đủ chỗ.',
+    CLOSED: 'Khóa học đã đóng đăng ký.',
+    ARCHIVED: 'Khóa học đã kết thúc.',
+    DRAFT: 'Khóa học chưa mở đăng ký.'
+  }[course.trang_thai] || 'Khóa học hiện không nhận đăng ký.';
+  const others = (DATA.others || []).filter(c => c.course_id !== course.course_id);
+  app.innerHTML = courseHeader() + '<div class="card"><h2>' + esc(text) + '</h2>' +
+    '<p class="muted" style="margin:0">' + (others.length ? 'Bạn có thể đăng ký khóa đang mở bên dưới.' : 'Hãy theo dõi fanpage để biết lịch khóa tiếp theo.') + '</p></div>' +
+    otherCourses(others, 'Khóa học đang mở');
+}
+
+function viewForm() {
+  app.innerHTML = courseHeader() + '<div class="card">' + stepBar(1) +
+    '<h2>Đăng ký</h2>' +
+    '<form id="f" novalidate>' +
+      '<label for="ho_ten">Họ và tên</label><input type="text" id="ho_ten" autocomplete="name" required>' +
+      '<label for="email">Email</label><input type="email" id="email" autocomplete="email" required>' +
+      '<label for="sdt">Số điện thoại / Zalo</label><input type="tel" id="sdt" autocomplete="tel" required>' +
+      '<label for="vai_tro">Bạn là</label><select id="vai_tro">' +
+        '<option>Giáo viên</option><option>Học sinh / Sinh viên</option><option>Phụ huynh</option><option>Khác</option></select>' +
+      (course.co_ma_giam_gia ? '<div class="cpn"><button type="button" class="link" id="cpToggle" style="padding:0">🏷️ Có mã giảm giá?</button>' +
+        '<div id="cpBox" class="hidden"><label for="ma_gg" style="margin-top:8px">Mã giảm giá</label><div class="row2"><input type="text" id="ma_gg" autocomplete="off" placeholder="Nhập mã bạn được gửi">' +
+        '<button type="button" id="cpApply">Áp dụng</button></div><div id="cpRes"></div></div></div>' : '') +
+      '<label class="check"><input type="checkbox" id="dong_y"> <span>Tôi đồng ý nhận email về khóa học và hiểu rằng học phí không hoàn lại sau khi buổi học diễn ra.</span></label>' +
+      '<button class="btn" id="go" type="submit">Nhận mã xác nhận qua email</button>' +
+      '<div class="msg" id="m"></div>' +
+    '</form></div>';
+  if (course.yeu_cau && course.yeu_cau.length) {
+    app.insertAdjacentHTML('beforeend', '<div class="card"><h2>🧰 Cần chuẩn bị trước buổi học</h2>' +
+      '<p class="muted" style="margin-top:0;font-size:14px">Bạn chưa có mục nào thì bấm vào link để cài đặt hoặc đăng ký trước. Danh sách này cũng được gửi kèm email xác nhận.</p>' +
+      course.yeu_cau.map(x => '<div class="row"><span style="color:var(--ink)"><b>' + esc(x.ten) + '</b>' +
+        (x.ghi_chu ? '<br><span class="muted" style="font-size:13px">' + esc(x.ghi_chu) + '</span>' : '') + '</span>' +
+        (x.link ? '<a class="copy" style="text-decoration:none" href="' + esc(x.link) + '" target="_blank" rel="noopener">Mở →</a>' : '') + '</div>').join('') + '</div>');
+  }
+  const f = document.getElementById('f'), m = document.getElementById('m'), go = document.getElementById('go');
+  const cpT = document.getElementById('cpToggle');
+  if (cpT) {
+    cpT.onclick = () => { document.getElementById('cpBox').classList.toggle('hidden'); document.getElementById('ma_gg').focus(); };
+    const res = document.getElementById('cpRes');
+    document.getElementById('ma_gg').oninput = () => { res.innerHTML = ''; };
+    document.getElementById('cpApply').onclick = async () => {
+      const code = document.getElementById('ma_gg').value.trim(), em = f.email.value.trim();
+      if (!code) return;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { res.innerHTML = '<div class="msg err show">Nhập email của bạn ở trên trước (một số mã chỉ dành cho email được tặng).</div>'; return; }
+      res.innerHTML = '<div class="wait"><div class="dot"></div> Đang kiểm tra mã…</div>';
+      try {
+        const r = await call('checkCoupon', course.course_id, code, em);
+        res.innerHTML = r.ok ? '<div class="cpok">✓ Mã <b>' + esc(r.code) + '</b> hợp lệ: ' + esc(r.mo_ta) + '. Học phí còn <b>' + esc(r.hoc_phi_text) + '</b>.</div>'
+          : '<div class="msg err show">' + esc(r.message) + '</div>';
+      } catch (err) { res.innerHTML = '<div class="msg err show">Không kiểm tra được mã, vui lòng thử lại.</div>'; }
+    };
+  }
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const data = {
+      course_id: course.course_id,
+      ho_ten: f.ho_ten.value, email: f.email.value, sdt: f.sdt.value,
+      vai_tro: f.vai_tro.value, dong_y: f.dong_y.checked,
+      ma_giam_gia: document.getElementById('ma_gg') ? document.getElementById('ma_gg').value.trim() : ''
+    };
+    if (!data.ho_ten.trim()) return msg(m, 'Vui lòng nhập họ tên.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email.trim())) return msg(m, 'Email không hợp lệ.');
+    if (!data.dong_y) return msg(m, 'Bạn cần đồng ý với điều khoản.');
+    go.disabled = true; go.textContent = 'Đang gửi mã...'; msg(m, '');
+    try {
+      let r = await call('register', data);
+      if (!r.ok && r.retry) { await new Promise(z => setTimeout(z, 2000)); r = await call('register', data); }
+      if (!r.ok) { msg(m, r.message); return; }
+      route(r);
+    } catch (err) { msg(m, 'Không kết nối được máy chủ (' + (err && err.message || err) + '). Vui lòng thử lại.'); }
+    finally { go.disabled = false; go.textContent = 'Nhận mã xác nhận qua email'; }
+  };
+}
+
+function viewOtp(r) {
+  store(KEY, r.reg_id);
+  app.innerHTML = courseHeader() + '<div class="card">' + stepBar(2) +
+    '<h2>Xác nhận email</h2>' +
+    '<p class="muted" style="margin:0">Mã 6 số đã được gửi tới <b>' + esc(r.email) + '</b>. Nếu không thấy, hãy xem mục Spam/Quảng cáo.</p>' +
+    '<input type="text" id="otp" class="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••" style="margin-top:16px">' +
+    '<button class="btn" id="ok">Xác nhận</button>' +
+    '<div style="display:flex;justify-content:space-between;margin-top:8px">' +
+      '<button class="link" id="again">Gửi lại mã</button>' +
+      '<button class="link" id="back">Đổi email</button></div>' +
+    '<div class="msg" id="m"></div></div>';
+  const m = document.getElementById('m'), ok = document.getElementById('ok'), otp = document.getElementById('otp');
+  if (r.notice) msg(m, r.notice, 'info');
+  otp.focus();
+  otp.oninput = () => { otp.value = otp.value.replace(/\D/g, ''); if (otp.value.length === 6) ok.click(); };
+  let busy = false;
+  ok.onclick = async () => {
+    if (busy) return;                       // chặn gửi 2 lần (tự xác nhận khi đủ 6 số + bấm nút)
+    if (otp.value.length !== 6) return msg(m, 'Nhập đủ 6 số.');
+    busy = true; ok.disabled = true; ok.textContent = 'Đang kiểm tra...'; msg(m, '');
+    try {
+      let res = await call('verifyOtp', r.reg_id, otp.value);
+      if (!res.ok && res.retry) {                       // lỗi tạm thời phía Google → tự thử lại 1 lần
+        ok.textContent = 'Máy chủ bận, đang thử lại...';
+        await new Promise(z => setTimeout(z, 2000));
+        res = await call('verifyOtp', r.reg_id, otp.value);
+      }
+      if (res.ok) return route(res);
+      if (res.retry) return await recover(res.message);
+      msg(m, res.message); otp.select();
+    } catch (err) {
+      await recover('Không kết nối được máy chủ (' + (err && err.message || err) + '). Vui lòng thử lại.');
+    } finally { busy = false; const b = document.getElementById('ok'); if (b) { b.disabled = false; b.textContent = 'Xác nhận'; } }
+  };
+  /** Lỗi giữa chừng: hỏi lại trạng thái, nếu mã đã được xác nhận thì đi tiếp luôn */
+  async function recover(text) {
+    try {
+      const st = await call('getStatus', r.reg_id);
+      if (st.ok && st.step !== 'otp') return route(st);
+    } catch (e) { /* bỏ qua */ }
+    msg(m, text);
+  }
+  document.getElementById('again').onclick = async () => {
+    msg(m, 'Đang gửi lại...', 'info');
+    try { const res = await call('resendOtp', r.reg_id); msg(m, res.message, res.ok ? 'ok' : 'err'); }
+    catch (err) { msg(m, 'Không kết nối được máy chủ (' + (err && err.message || err) + ').'); }
+  };
+  document.getElementById('back').onclick = () => { store(KEY, null); viewForm(); };
+}
+
+function copyRow(label, value, shown) {
+  return '<div class="row"><span>' + esc(label) + '</span><b>' + esc(shown || value) + '</b>' +
+    '<button class="copy" data-copy="' + esc(value) + '">Sao chép</button></div>';
+}
+
+function compactHeader() {
+  const col = colors(course.course_id)[0];
+  if (col) document.documentElement.style.setProperty('--accent', col);
+  return '<div class="chead-mini" style="background:' + grad(course.course_id) + '">' +
+    '<div><b>' + esc(course.ten_khoa) + '</b><span>' + esc(course.ngay) + ' · ' + esc(course.gio) + '</span></div></div>';
+}
+
+function viewPay(r) {
+  store(KEY, r.reg_id);
+  app.innerHTML = compactHeader() + '<div class="card paycard">' + stepBar(3) +
+    '<h2 style="margin-bottom:4px">Thanh toán học phí · ' + esc(r.amount_text) + (r.gia_goc_text ? ' <s class="old">' + esc(r.gia_goc_text) + '</s>' : '') + '</h2>' +
+    (r.giam_gia ? '<p style="margin:0 0 6px;font-size:13.5px;color:var(--ok)">🏷️ ' + esc(r.giam_gia) + '</p>' : '') +
+    '<p class="muted" style="margin:0 0 6px;font-size:14px">Mở ứng dụng ngân hàng → quét mã QR. Thông tin cũng đã gửi tới <b>' + esc(r.email) + '</b>.</p>' +
+    '<div class="qr"><img src="' + esc(r.qr_url) + '" alt="Mã QR thanh toán"></div>' +
+    '<div class="pstat" id="ps">' +
+      '<div class="ptop"><span class="pdot"></span><b id="pmsg">Đang chờ bạn chuyển khoản…</b><span id="ptime">0:00</span></div>' +
+      '<div class="pbar"><i id="pfill"></i></div>' +
+      '<div class="psteps"><span id="s1" class="on">① Quét mã & chuyển</span><span id="s2">② Ngân hàng xử lý</span><span id="s3">③ Xác nhận</span></div>' +
+      '<div class="phint" id="phint">Hệ thống tự xác nhận khi tiền về, thường chỉ trong vài chục giây. Bạn không cần bấm gì thêm.</div>' +
+    '</div>' +
+    '<div class="msg info show" style="margin-top:0">Giữ <b>đúng nội dung chuyển khoản</b> để hệ thống tự xác nhận.</div>' +
+    '<div class="row"><span>Ngân hàng</span><b>' + esc(r.bank) + '</b></div>' +
+    copyRow('Số tài khoản', r.account) +
+    '<div class="row"><span>Chủ tài khoản</span><b>' + esc(r.holder) + '</b></div>' +
+    copyRow('Số tiền', String(r.amount), r.amount_text) +
+    copyRow('Nội dung', r.transfer_content) +
+    '<div class="msg" id="m"></div></div>';
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Đã chép ✓'; }
+    catch (e) { b.textContent = 'Chọn & chép tay'; }
+    setTimeout(() => b.textContent = 'Sao chép', 1500);
+  });
+  startPolling(r.reg_id);
+}
+
+let progTimer = null;
+/** Thanh tiến trình: chạy dần theo thời gian chờ (không bao giờ tự đầy), đầy 100% khi tiền về thật */
+function startProgress() {
+  clearInterval(progTimer);
+  const t0 = Date.now();
+  const tick = () => {
+    const t = (Date.now() - t0) / 1000;
+    const fill = document.getElementById('pfill'); if (!fill) return clearInterval(progTimer);
+    fill.style.width = (6 + 84 * (1 - Math.exp(-t / 75))).toFixed(1) + '%';
+    document.getElementById('ptime').textContent = Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+    const msgEl = document.getElementById('pmsg'), hint = document.getElementById('phint');
+    if (t < 20) { msgEl.textContent = 'Đang chờ bạn chuyển khoản…'; }
+    else if (t < 90) { msgEl.textContent = 'Đang chờ ngân hàng báo về…'; document.getElementById('s2').classList.add('on'); }
+    else if (t < 300) { msgEl.textContent = 'Vẫn đang chờ ngân hàng…';
+      hint.textContent = 'Một số ngân hàng báo chậm 1–3 phút. Nếu bạn đã chuyển khoản, cứ để trang này mở hoặc chờ email xác nhận.'; }
+    else { msgEl.textContent = 'Chưa thấy tiền về';
+      hint.textContent = 'Nếu đã chuyển khoản, hệ thống vẫn tự xác nhận khi tiền về và gửi email cho bạn, bạn có thể đóng trang. Nếu chuyển sai nội dung, hãy trả lời email để được hỗ trợ.'; }
+  };
+  tick(); progTimer = setInterval(tick, 1000);
+}
+
+function finishProgress(r) {
+  clearInterval(progTimer); clearInterval(pollTimer);
+  const ps = document.getElementById('ps');
+  if (!ps) return route(r);
+  ps.classList.add('done');
+  document.getElementById('pfill').style.width = '100%';
+  document.getElementById('pmsg').textContent = '✓ Đã nhận thanh toán! Đang hoàn tất…';
+  ['s2', 's3'].forEach(id => document.getElementById(id).classList.add('on'));
+  document.getElementById('phint').textContent = 'Email xác nhận kèm link vào lớp đang được gửi tới bạn.';
+  setTimeout(() => route(r), 1600);
+}
+
+function startPolling(regId) {
+  clearInterval(pollTimer);
+  startProgress();
+  const started = Date.now();
+  pollTimer = setInterval(async () => {
+    if (Date.now() - started > 30 * 60 * 1000) {   // ngừng hỏi sau 30 phút
+      clearInterval(pollTimer); clearInterval(progTimer);
+      const m = document.getElementById('m');
+      if (m) msg(m, 'Chưa nhận được thanh toán. Nếu bạn đã chuyển khoản, email xác nhận sẽ tự đến khi tiền về; bạn có thể đóng trang này.', 'info');
+      return;
+    }
+    try { const r = await call('checkPaid', regId); if (r.ok && r.paid) finishProgress(r); }
+    catch (e) { /* thử lại lần sau */ }
+  }, 4000);
+}
+
+function viewDone(r) {
+  clearInterval(pollTimer); clearInterval(progTimer);
+  const shareUrl = BASE_URL + '?course=' + encodeURIComponent(course.course_id);
+  const dl = course.banner_tai || [];
+  app.innerHTML = compactHeader() + '<div class="card done">' +
+    '<div class="big">🎉</div>' +
+    '<h2>' + (r.already ? 'Bạn đã đăng ký khóa này rồi' : (r.free ? 'Đăng ký thành công!' : 'Thanh toán thành công!')) + '</h2>' +
+    '<p>' + (r.message ? esc(r.message) :
+      'Cảm ơn bạn! Email xác nhận kèm <b>link vào lớp</b> và ảnh khai giảng đã được gửi tới <b>' + esc(r.email) + '</b>. Nếu không thấy, hãy xem mục Spam/Quảng cáo.') + '</p>' +
+    '<p class="muted" style="margin-bottom:0">Hẹn gặp bạn ' + esc(course.ngay) + ' lúc ' + esc(course.gio) + ((course.lich || []).length > 1 ? ' (buổi 1 / ' + course.lich.length + ' buổi)' : '') + '.</p>' +
+    (course.banner ? '<div class="dbanner"><img src="' + esc(course.banner) + '" alt="Ảnh khai giảng">' +
+      '<p class="muted" style="font-size:13.5px;margin:10px 0 8px">Rủ thêm bạn bè, đồng nghiệp cùng học? Tải ảnh khai giảng về để chia sẻ nhé!</p>' +
+      '<div class="dact">' +
+        (dl[0] ? '<a class="dbtn" href="' + esc(dl[0]) + '" target="_blank" rel="noopener">⬇ Ảnh ngang</a>' : '') +
+        (dl[1] ? '<a class="dbtn" href="' + esc(dl[1]) + '" target="_blank" rel="noopener">⬇ Ảnh vuông</a>' : '') +
+        '<a class="dbtn fb" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl) + '" target="_blank" rel="noopener">Chia sẻ Facebook</a>' +
+        '<button class="dbtn" id="cpl">🔗 Sao chép link đăng ký</button>' +
+      '</div></div>' : '') +
+    '</div>';
+  const cp = document.getElementById('cpl');
+  if (cp) cp.onclick = async () => {
+    try { await navigator.clipboard.writeText(shareUrl); cp.textContent = '✓ Đã chép link'; } catch (e) { cp.textContent = shareUrl; }
+  };
+}
+
+function route(r) {
+  if (r.step === 'otp') return viewOtp(r);
+  if (r.step === 'pay') return viewPay(r);
+  if (r.step === 'done') return viewDone(r);
+  viewForm();
+}
+
+/* ---------- khởi động ---------- */
+(async function init() {
+  if (DATA.mode === 'list') return viewList();
+  if (DATA.mode === 'submit') return viewSubmit();
+  if (DATA.mode === 'notfound') {
+    app.innerHTML = '<div class="card empty"><div class="big">🔍</div><h1>Không tìm thấy khóa học</h1><p class="muted">Đường link có thể đã sai hoặc khóa đã bị xóa.</p></div>' +
+      otherCourses(DATA.others, 'Khóa học đang mở');
+    return;
+  }
+  const saved = load(KEY);
+  if (saved) {
+    app.innerHTML = courseHeader() + '<div class="card"><div class="wait"><div class="dot"></div> Đang tải…</div></div>';
+    try { const r = await call('getStatus', saved); if (r.ok) return route(r); } catch (e) {}
+    store(KEY, null);
+  }
+  if (course.trang_thai !== 'OPEN') return viewClosed();
+  viewForm();
+})();
+</script>
+
+<script>
+/* Trang trên GitHub: lấy dữ liệu khóa học từ Apps Script rồi mới chạy phần chính */
+(function () {
+  var app = document.getElementById('app');
+  function show(html) { app.innerHTML = '<div class="card" style="text-align:center;padding:36px 20px">' + html + '</div>'; }
+  function run(data) {
+    window.__DATA = data;
+    if (data.course && data.course.ten_khoa) document.title = data.course.ten_khoa + ' – Đăng ký';
+    var s = document.createElement('script');
+    s.textContent = document.getElementById('mainjs').textContent;
+    document.body.appendChild(s);
+  }
+  function load() {
+    show('⏳ Đang tải thông tin khóa học…');
+    var q = new URLSearchParams(location.search), p = {};
+    ['page', 'course', 'gon'].forEach(function (k) { if (q.get(k)) p[k] = q.get(k); });
+    if (!window.API_URL || /DAN_MA/.test(window.API_URL)) return show('⚠️ Chưa cấu hình link API trong config.js');
+    fetch(window.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'pageData', args: [p] }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || d.__err || !d.result || d.result.ok === false) throw new Error((d && (d.__err || (d.result && d.result.message))) || 'Lỗi tải dữ liệu');
+        run(d.result);
+      })
+      .catch(function (e) {
+        show('<p style="margin:0 0 12px">⚠️ Chưa tải được thông tin khóa học.</p><p class="muted" style="font-size:13.5px;margin:0 0 14px">' +
+          String(e && e.message || e).replace(/</g, '&lt;') + '</p><button class="btn" id="again">Thử lại</button>');
+        document.getElementById('again').onclick = load;
+      });
+  }
+  load();
+})();
+</script>
+</body>
+</html>
