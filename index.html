@@ -20,6 +20,7 @@
 const CAU_HINH = {
   API: window.API_URL || '',      // lấy từ config.js
   TEN_GV: 'Nguyễn Hoàng Vũ',
+  ANH_GV: 'anh-giang-vien.jpg',   // ảnh người hướng dẫn: tên file đặt cùng thư mục với index.html (đúng chữ hoa/thường), hoặc link ảnh đầy đủ https://…
   HOC_PHI: '1.000.000đ',     // hiện khi chưa tải được lịch; có lịch thì lấy học phí thật của các lớp
   LINK_TRANG: 'https://soft-tech-21.github.io/web-app/',
   DEMO: '',          // để trống = lấy danh sách webapp mẫu từ trang quản trị (Thiết lập → Webapp mẫu). Muốn ghi cứng: 'App trắc nghiệm | https://…\nApp quản lý lớp | https://…'
@@ -53,6 +54,8 @@ const CAU_HINH = {
   .price b { font-size: 22px; color: var(--ac2); } .price span { font-size: 14px; font-weight: 600; }
   .gv { text-align: center; }
   .gv img { width: 150px; height: 150px; object-fit: cover; object-position: center 20%; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 8px 26px rgba(80,25,5,.35); display: block; margin: 0 auto 8px; }
+  .gv .gvi { width: 150px; height: 150px; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 8px 26px rgba(80,25,5,.35); margin: 0 auto 8px; display: grid; place-items: center; background: linear-gradient(135deg, #231d19, #5a3a2a); color: #ffd36b; font-size: 52px; font-weight: 900; }
+  .gv .gvi[hidden], .gv img[hidden] { display: none; }
   .gv small { display: block; color: #fff3b0; font-weight: 700; } .gv b { font-size: 17px; }
   /* khối mở bằng trình duyệt */
   .tip { margin: -18px auto 0; position: relative; z-index: 2; background: #fff; border: 2px solid #f0d9a8; border-radius: 16px; padding: 14px 16px; box-shadow: 0 8px 28px rgba(60,30,10,.12); display: flex; gap: 12px; align-items: flex-start; }
@@ -82,7 +85,8 @@ const CAU_HINH = {
   .card h3 { margin: 0; font-size: 18px; line-height: 1.3; }
   .card h3 a { color: inherit; text-decoration: none; }
   .when { background: #fbf3ec; border-radius: 12px; padding: 10px 12px; }
-  .when .d { font-weight: 800; color: var(--ac2); font-size: 16px; } .when .t { font-weight: 600; }
+  .when .d { font-weight: 700; color: var(--ac2); font-size: 13.5px; text-transform: uppercase; letter-spacing: .05em; }
+  .when .dt { font-weight: 800; color: var(--ink); font-size: 19px; line-height: 1.3; } .when .t { font-weight: 600; }
   .sess { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14.5px; font-variant-numeric: tabular-nums; }
   .sess th, .sess td { text-align: left; padding: 6px 8px; border-top: 1px solid #f0e2d6; white-space: nowrap; }
   .sess th { color: var(--ac2); font-weight: 700; width: 1%; } .sess td:last-child { text-align: right; font-weight: 700; color: var(--ink); }
@@ -135,7 +139,7 @@ const CAU_HINH = {
   @media (max-width: 680px) {
     .hero .wrap { grid-template-columns: 1fr; padding-top: 24px; padding-bottom: 36px; }
     .gv { display: flex; gap: 12px; align-items: center; text-align: left; }
-    .gv img { width: 72px; height: 72px; margin: 0; border-width: 3px; }
+    .gv img, .gv .gvi { width: 72px; height: 72px; margin: 0; border-width: 3px; font-size: 26px; flex: none; }
     .demo { grid-template-columns: 1fr; } .mock { display: none; }
     .learn { grid-template-columns: 1fr; }
     .why, .jobp { grid-template-columns: 1fr; } .jobs { flex-wrap: nowrap; } .pitch { font-size: 16px; }
@@ -159,7 +163,7 @@ const CAU_HINH = {
       </div>
       <div class="price"><b id="hp"></b><span id="ud"></span></div>
     </div>
-    <div class="gv"><img src="anh-giang-vien.jpg" alt="Người hướng dẫn"><div><small>Người hướng dẫn</small><b id="gv"></b></div></div>
+    <div class="gv"><img id="gvImg" alt="Người hướng dẫn" hidden><span class="gvi" id="gvIni" hidden></span><div><small>Người hướng dẫn</small><b id="gv"></b></div></div>
   </div>
 </header>
 
@@ -240,6 +244,24 @@ const CAU_HINH = {
 
   $('#hp').textContent = 'Học phí ' + CAU_HINH.HOC_PHI; $('#ud').textContent = ''; $('#gv').textContent = CAU_HINH.TEN_GV;
   $('#yr').textContent = new Date().getFullYear();
+
+  // Ảnh người hướng dẫn: thử lần lượt ảnh trong CAU_HINH → ảnh trong repo → ảnh trên Drive (Settings ANH_GIANG_VIEN) → chữ viết tắt
+  const gvImg = $('#gvImg'), gvIni = $('#gvIni');
+  const gvSrcs = [CAU_HINH.ANH_GV, 'anh-giang-vien.jpg', 'anh-giang-vien.png', 'anh-giang-vien.jpeg'].filter((x, i, a) => x && a.indexOf(x) === i);
+  function gvInitials(name) { const w = String(name || '').trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[w.length - 1][0] : (w[0] || '?').slice(0, 2)).toUpperCase(); }
+  function gvNext() {
+    const src = gvSrcs.shift();
+    if (src) { gvImg.src = src; return; }
+    gvImg.hidden = true; gvIni.hidden = false; gvIni.textContent = gvInitials($('#gv').textContent || CAU_HINH.TEN_GV);
+  }
+  gvImg.onerror = gvNext;
+  gvImg.onload = () => { gvImg.hidden = false; gvIni.hidden = true; };
+  gvNext();
+  function gvFromApi(url) {                       // ảnh trên Drive chỉ dùng khi ảnh trong repo không tải được
+    if (!url) return;
+    if (gvImg.hidden) { gvImg.hidden = false; gvIni.hidden = true; gvImg.onerror = () => { gvImg.hidden = true; gvIni.hidden = false; }; gvImg.src = url; }
+    else gvSrcs.push(url);
+  }
 
   function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 3200); }
   function copy(text) {
@@ -346,6 +368,7 @@ const CAU_HINH = {
   function render(d) {
     if (!CAU_HINH.DEMO) setDemo(d.demos && d.demos.length ? d.demos : d.link_demo);
     if (d.ten_gv && !CAU_HINH.TEN_GV) $('#gv').textContent = d.ten_gv;
+    gvFromApi(d.anh_gv);
     $('#upd').textContent = d.cap_nhat ? 'cập nhật ' + d.cap_nhat : '';
     const list = d.khoa || [];
     if (list.length) {
@@ -364,7 +387,7 @@ const CAU_HINH = {
           (k.so_cho ? (full ? '<span class="bdg hot">Hết chỗ</span>' : '<span class="bdg gold">Còn ' + k.con_cho + '/' + k.so_cho + ' chỗ</span>') : '') +
           '<span class="bdg">' + k.so_buoi + ' buổi online</span></div>' +
         '<h3><a data-i="' + i + '" href="#">' + esc(k.ten_khoa) + '</a></h3>' +
-        '<div class="when"><div class="d">🗓 Khai giảng ' + esc(shortDay(k.khai_giang, true)) + '</div>' +
+        '<div class="when"><div class="d">🗓 Khai giảng</div><div class="dt">' + esc(shortDay(k.khai_giang, true)) + '</div>' +
           '<table class="sess"><tbody>' + ((k.lich && k.lich.length) ? k.lich : [{ ngay: k.khai_giang, gio: k.gio }]).map((x, j) =>
             '<tr><th>Buổi ' + (j + 1) + '</th><td>' + esc(shortDay(x.ngay)) + '</td><td>' + esc(String(x.gio).replace(/\s*[–-]\s*/, '–')) + '</td></tr>').join('') + '</tbody></table></div>' +
         '<div class="fee">' + (k.gia_goc_text ? '<s>' + esc(k.gia_goc_text) + '</s>' : '') + '<b>' + esc(k.hoc_phi_text) + '</b>' +
