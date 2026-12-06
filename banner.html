@@ -54,11 +54,15 @@ const BANNER = {
   .gv img { display: block; width: 100%; object-fit: cover; object-position: center 20%; }
   .gv small { display: block; color: #b4502f; font-weight: 800; } .gv b { display: block; font-weight: 900; }
 
+  .pitch { margin: 0; font-weight: 600; line-height: 1.4; color: #fff8ee; background: rgba(35,20,10,.28); border-left: 6px solid #ffd36b; border-radius: 0 14px 14px 0; text-shadow: 0 1px 4px rgba(60,20,5,.35); }
+  .pitch b { color: #ffe27a; font-weight: 900; }
+
   /* ---------- ngang 1200 × 630 ---------- */
   #ngang { width: 1200px; height: 630px; }
   #ngang .L { position: absolute; left: 56px; top: 44px; width: 640px; display: grid; gap: 16px; }
   #ngang .tag { font-size: 15px; padding: 7px 16px; justify-self: start; }
-  #ngang .tt { font-size: 60px; } #ngang .sub { font-size: 24px; }
+  #ngang .tt { font-size: 58px; } #ngang .sub { font-size: 24px; }
+  #ngang .pitch { font-size: 20px; padding: 12px 16px; max-width: 580px; justify-self: start; }
   #ngang .chip { font-size: 18px; padding: 8px 14px; } #ngang .ic { width: 30px; height: 30px; font-size: 13px; }
   #ngang .ben { font-size: 18px; grid-template-columns: 1fr 1fr; }
   #ngang .price { padding: 10px 18px; justify-self: start; } #ngang .price b { font-size: 32px; } #ngang .price span { font-size: 19px; }
@@ -75,16 +79,17 @@ const BANNER = {
   #vuong .L { position: absolute; left: 70px; top: 64px; right: 70px; display: grid; gap: 22px; }
   #vuong .tag { font-size: 20px; padding: 9px 20px; justify-self: start; }
   #vuong .tt { font-size: 86px; } #vuong .sub { font-size: 33px; }
+  #vuong .pitch { font-size: 29px; padding: 16px 22px; }
   #vuong .chip { font-size: 24px; padding: 11px 18px; } #vuong .ic { width: 40px; height: 40px; font-size: 17px; }
-  #vuong .ben { font-size: 25px; width: 520px; gap: 13px; position: absolute; left: 70px; top: 520px; }
-  #vuong .price { position: absolute; left: 70px; top: 814px; padding: 14px 24px; } #vuong .price b { font-size: 44px; } #vuong .price span { font-size: 25px; }
+  #vuong .ben { font-size: 25px; width: 520px; gap: 13px; position: absolute; left: 70px; top: 580px; }
+  #vuong .price { position: absolute; left: 70px; top: 790px; padding: 14px 24px; } #vuong .price b { font-size: 44px; } #vuong .price span { font-size: 25px; }
   #vuong .cta { position: absolute; left: 70px; right: 70px; bottom: 60px; padding: 18px 20px 18px 28px; }
   #vuong .cta small { font-size: 21px; } #vuong .cta b { font-size: 30px; white-space: nowrap; } #vuong .cta .arr { width: 70px; height: 70px; font-size: 36px; }
-  #vuong .app { position: absolute; right: 250px; top: 470px; width: 300px; }
+  #vuong .app { display: none; }
   #vuong .app .bar { padding: 9px 12px; } #vuong .app .bar span { font-size: 12px; padding: 3px 8px; }
   #vuong .app .bd { padding: 12px 14px; gap: 7px; } #vuong .app .bd > :nth-child(6) { display: none; } #vuong .app h4 { font-size: 21px; } #vuong .app p { font-size: 13px; }
   #vuong .app .in { padding: 8px 11px; font-size: 14px; } #vuong .app .bt { padding: 9px; font-size: 15px; } #vuong .app .ok { font-size: 12px; padding: 4px 11px; }
-  #vuong .gv { right: 70px; top: 462px; width: 230px; padding-bottom: 14px; } #vuong .gv img { height: 250px; } #vuong .gv small { font-size: 16px; margin-top: 10px; } #vuong .gv b { font-size: 22px; }
+  #vuong .gv { right: 80px; top: 548px; width: 290px; padding-bottom: 14px; } #vuong .gv img { height: 270px; } #vuong .gv small { font-size: 16px; margin-top: 10px; } #vuong .gv b { font-size: 22px; }
 </style>
 </head>
 <body>
@@ -94,9 +99,8 @@ const BANNER = {
   <div class="L">
     <span class="tag">🎓 Khóa học trực tuyến · 2 buổi · Khai giảng hằng tuần</span>
     <h1 class="tt">Xây dựng Webapp<br>với <em>Claude AI</em></h1>
-    <p class="sub"><span>Hello World</span><i>·</i><span>Trắc nghiệm</span><i>·</i><span>Audio, Video</span><i>·</i><span>Bảo mật</span></p>
+    <p class="pitch">Phần mềm không có sẵn tính năng bạn cần? Excel không còn kham nổi? <b>Tự làm webapp cho đúng công việc của bạn</b> — bạn hiểu nghề, Claude AI viết code.</p>
     <div class="chips"><span class="chip"><span class="ic ai">AI</span>Claude AI</span><span class="chip"><span class="ic gas">&lt;/&gt;</span>Google Apps Script</span></div>
-    <ul class="ben"><li><b>✓</b>Không cần biết lập trình</li><li><b>✓</b>App trắc nghiệm chạy thật</li><li><b>✓</b>Áp dụng ngay cho công việc</li><li><b>✓</b>Đăng nhập · xác thực email</li></ul>
     <div class="price"><b class="hp"></b><span class="gm"></span></div>
   </div>
   <div class="app"><div class="bar"><i></i><i></i><i></i><span>soft-tech-21.github.io/web-app</span></div>
@@ -109,10 +113,9 @@ const BANNER = {
   <div class="L">
     <span class="tag">🎓 Khóa học trực tuyến · 2 buổi · Khai giảng hằng tuần</span>
     <h1 class="tt">Xây dựng Webapp<br>với <em>Claude AI</em></h1>
-    <p class="sub"><span>Hello World</span><i>·</i><span>Trắc nghiệm</span><i>·</i><span>Audio, Video</span><i>·</i><span>Bảo mật</span></p>
-    <div class="chips"><span class="chip"><span class="ic ai">AI</span>Claude AI</span><span class="chip"><span class="ic gas">&lt;/&gt;</span>Google Apps Script</span></div>
+    <p class="pitch">Phần mềm không có sẵn tính năng bạn cần? Excel không còn kham nổi? <b>Tự làm webapp cho đúng công việc của bạn</b> — bạn hiểu nghề, Claude AI viết code.</p>
   </div>
-  <ul class="ben"><li><b>✓</b>Không cần biết lập trình</li><li><b>✓</b>Áp dụng ngay cho công việc</li><li><b>✓</b>App trắc nghiệm có audio, video</li><li><b>✓</b>Đăng nhập · mật khẩu an toàn</li><li><b>✓</b>Học online qua Google Meet</li></ul>
+  <ul class="ben"><li><b>✓</b>Không cần biết lập trình</li><li><b>✓</b>Áp dụng ngay cho công việc</li><li><b>✓</b>App trắc nghiệm có audio, video</li><li><b>✓</b>Đăng nhập · mật khẩu an toàn</li></ul>
   <div class="price"><b class="hp"></b><span class="gm"></span></div>
   <div class="app"><div class="bar"><i></i><i></i><i></i><span>soft-tech-21.github.io/web-app</span></div>
     <div class="bd"><span class="ok">📝 Câu 3/10 · ⏱ 04:12</span><h4>Nghe và chọn đáp án đúng</h4><div class="aud"><b>▶</b><i></i><span>0:12</span></div><div class="in">A. Bonjour</div><div class="in on">B. Merci <span>✓</span></div><div class="in">C. Au revoir</div><div class="bt">Câu tiếp theo →</div></div></div>
