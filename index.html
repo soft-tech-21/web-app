@@ -114,12 +114,31 @@ const CAU_HINH = {
   .dlg .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); background: #1f1b18; color: #fff; padding: 11px 18px; border-radius: 12px; font-weight: 600; font-size: 14.5px; z-index: 60; transition: transform .25s; max-width: 92vw; text-align: center; }
   .toast.on { transform: translateX(-50%) translateY(0); }
+  /* nhu cầu theo nghề */
+  .pitch { font-size: 17.5px; font-weight: 600; margin: 0 0 14px; max-width: 620px; color: #fff8ee; }
+  .pitch b { color: #fff3b0; }
+  .why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .why > div { background: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 4px 18px rgba(60,30,10,.06); border-left: 5px solid var(--ac); }
+  .why > div:nth-child(2) { border-left-color: #2f6fd0; } .why > div:nth-child(3) { border-left-color: var(--green); }
+  .why b { display: block; font-size: 16px; margin-bottom: 4px; } .why p { margin: 0; font-size: 14.5px; color: var(--muted); }
+  .key { margin-top: 12px; background: #231d19; color: #fff; border-radius: 16px; padding: 14px 18px; font-size: 15.5px; }
+  .key b { color: #ffd36b; }
+  .jobs { display: flex; flex-wrap: wrap; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  .job { flex: none; border: 2px solid var(--line); background: #fff; color: var(--ink); border-radius: 99px; padding: 8px 14px; font: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer; white-space: nowrap; }
+  .job.on { background: var(--ac); border-color: var(--ac); color: #fff; box-shadow: 0 4px 12px rgba(201,100,66,.3); }
+  .jobp { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 4px 18px rgba(60,30,10,.08); display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .jobp h3 { margin: 0 0 8px; font-size: 16px; } .jobp .pain h3 { color: #b3261e; } .jobp .gain h3 { color: var(--green); }
+  .jobp ul { margin: 0; padding-left: 20px; } .jobp li { margin: 5px 0; font-size: 14.5px; }
+  .jobp .quote { grid-column: 1 / -1; background: #fbf3ec; border-radius: 12px; padding: 11px 14px; font-size: 15px; font-weight: 600; color: var(--ac2); }
+  .proof { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; font-size: 14px; color: var(--muted); }
+  .proof span.p { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; color: var(--ink); font-weight: 600; }
   @media (max-width: 680px) {
     .hero .wrap { grid-template-columns: 1fr; padding-top: 24px; padding-bottom: 36px; }
     .gv { display: flex; gap: 12px; align-items: center; text-align: left; }
     .gv img { width: 72px; height: 72px; margin: 0; border-width: 3px; }
     .demo { grid-template-columns: 1fr; } .mock { display: none; }
     .learn { grid-template-columns: 1fr; }
+    .why, .jobp { grid-template-columns: 1fr; } .jobs { flex-wrap: nowrap; } .pitch { font-size: 16px; }
     h2 small { margin-left: 0; width: 100%; }
   }
 </style>
@@ -131,6 +150,7 @@ const CAU_HINH = {
     <div>
       <span class="tag">🎓 Khóa học trực tuyến · 2 buổi · Khai giảng hằng tuần</span>
       <h1>Xây dựng Webapp với <em>Claude AI</em></h1>
+      <p class="pitch">Phần mềm không có sẵn tính năng bạn cần? Excel không còn kham nổi? <b>Tự làm webapp cho đúng công việc của bạn</b> — bạn hiểu nghề, Claude AI viết code.</p>
       <p class="sub"><span>Hello World</span><i>·</i><span>Trắc nghiệm</span><i>·</i><span>Audio, Video</span><i>·</i><span>Đăng nhập bảo mật</span></p>
       <div class="chips">
         <span class="chip"><span class="ic ai">AI</span>Claude AI</span>
@@ -144,6 +164,23 @@ const CAU_HINH = {
 </header>
 
 <main class="wrap">
+  <section>
+    <h2>💡 Vì sao người đi làm nên tự làm webapp?</h2>
+    <div class="why">
+      <div><b>🔄 Yêu cầu công việc luôn thay đổi</b><p>Mẫu báo cáo mới, quy định mới, cách tính mới… phát sinh hằng tháng. Phần mềm mua sẵn không theo kịp, nhờ IT thì phải chờ.</p></div>
+      <div><b>📊 Excel bắt đầu “đuối”</b><p>Nhiều người cùng nhập thì đè dữ liệu, gửi file qua lại lẫn phiên bản, khó dùng trên điện thoại, không phân quyền, không tự gửi email.</p></div>
+      <div><b>🧠 Bạn đã có thứ quan trọng nhất</b><p>Đó là kinh nghiệm nghề: biết số liệu nào cần, quy trình ra sao, chỗ nào hay sai. Phần code để Claude AI lo.</p></div>
+    </div>
+    <div class="key">👉 Không cần trở thành lập trình viên. Khóa học dạy bạn <b>biến kỹ năng nghề sẵn có thành công cụ làm việc riêng</b>: một đường link mở được trên máy tính lẫn điện thoại, dữ liệu nằm gọn trong Google Sheet của bạn, miễn phí hạ tầng.</div>
+  </section>
+
+  <section>
+    <h2>🧩 Bạn đang làm công việc gì?</h2>
+    <div class="jobs" id="jobs"></div>
+    <div class="jobp" id="jobp"></div>
+    <div class="proof">✅ Người hướng dẫn đã tự làm và dùng thật: <span class="p">⏱ Chấm công &amp; tính lương tổ bảo trì</span><span class="p">💰 Sổ quỹ công đoàn, in phiếu thu/chi</span><span class="p">📁 Quản lý mượn – trả hồ sơ giữa các phòng ban</span><span class="p">🗂 Quản lý khóa học, thanh toán QR</span></div>
+  </section>
+
   <section>
     <div class="demo">
       <div>
@@ -225,6 +262,60 @@ const CAU_HINH = {
   if (CAU_HINH.FACEBOOK) ct.push('<a class="btn sm sec" href="' + esc(CAU_HINH.FACEBOOK) + '" target="_blank" rel="noopener">Facebook</a>');
   if (CAU_HINH.EMAIL) ct.push('<a class="btn sm sec" href="mailto:' + esc(CAU_HINH.EMAIL) + '">✉️ ' + esc(CAU_HINH.EMAIL) + '</a>');
   $('#contact').innerHTML = ct.join('');
+
+  // Nhu cầu theo từng nghề: vấn đề thường gặp → webapp tự làm được
+  const NGHE = [
+    { ten: '👔 Hành chính – Nhân sự',
+      dau: ['Quản lý hồ sơ nhân viên, hợp đồng sắp hết hạn bằng nhiều file Excel rời rạc', 'Đơn xin nghỉ phép, đăng ký tăng ca qua giấy, tin nhắn — tổng hợp cuối tháng rất mệt', 'Đặt phòng họp, cấp phát văn phòng phẩm, đồng phục không ai theo dõi được'],
+      lam: ['App xin nghỉ phép / tăng ca: nhân viên gửi trên điện thoại, trưởng bộ phận duyệt, tự cộng ngày phép', 'Nhắc hạn hợp đồng, sinh nhật, khám sức khỏe định kỳ qua email', 'Form khảo sát, đăng ký sự kiện, phiếu đánh giá nội bộ có thống kê ngay'],
+      cau: '“Mỗi lần công ty đổi quy trình, tôi tự sửa app trong một buổi tối — không phải chờ ai.”' },
+    { ten: '🧾 Kế toán',
+      dau: ['Đối chiếu công nợ, thu chi từ nhiều nguồn, copy–dán qua lại dễ sai', 'Mẫu báo cáo sếp yêu cầu thay đổi liên tục, phần mềm kế toán không xuất đúng ý', 'Chứng từ, hóa đơn nằm rải rác, tìm lại mất thời gian'],
+      lam: ['Sổ thu chi / công nợ nhập trên web, tự tính số dư, lọc theo khách hàng, theo tháng', 'Báo cáo tùy biến đúng mẫu nội bộ, in hoặc xuất PDF một chạm', 'Kho lưu chứng từ: chụp ảnh hóa đơn bằng điện thoại, gắn với từng khoản chi'],
+      cau: '“Phần mềm kế toán lo sổ sách chính thức, còn webapp lo những việc riêng mà phần mềm không có.”' },
+    { ten: '🔧 Bảo trì máy móc – thiết bị',
+      dau: ['Lịch bảo trì định kỳ ghi sổ tay hoặc Excel, dễ quên hạn', 'Báo hỏng bằng lời nói, không biết máy nào hỏng bao nhiêu lần, tốn bao nhiêu linh kiện', 'Chấm công ca kíp, tăng ca của tổ bảo trì tính tay cuối tháng'],
+      lam: ['Quét mã QR dán trên máy → mở lịch sử sửa chữa, báo hỏng ngay tại chỗ bằng điện thoại', 'Lịch bảo trì tự nhắc khi tới hạn, checklist kiểm tra có chụp ảnh', 'Chấm công theo ca, tự tính giờ tăng ca và lương cho tổ'],
+      cau: '“Đứng cạnh máy, mở điện thoại là biết máy này sửa lần cuối khi nào, thay linh kiện gì.”' },
+    { ten: '🤝 Kế toán công đoàn',
+      dau: ['Sổ quỹ tiền mặt, phiếu thu – chi viết tay hoặc Excel, cuối quý tổng hợp vất vả', 'Thăm hỏi ốm đau, hiếu hỷ, phụ cấp ban chấp hành theo quy định riêng của đơn vị', 'Báo cáo cho công đoàn cấp trên theo mẫu thay đổi từng năm'],
+      lam: ['Sổ quỹ trên web: nhập thu chi, tự tính tồn quỹ, in phiếu thu / phiếu chi đúng mẫu', 'Danh sách đoàn viên, theo dõi thăm hỏi, tự tính phụ cấp theo quý', 'Báo cáo quý / năm xuất ra một chạm, sửa mẫu khi quy định đổi'],
+      cau: '“Mẫu báo cáo năm nay khác năm ngoái? Sửa vài dòng là xong, không phải làm lại từ đầu.”' },
+    { ten: '🏭 Kho – Sản xuất',
+      dau: ['Nhập – xuất – tồn ghi nhiều nơi, số liệu kho và sổ sách lệch nhau', 'Mượn trả hồ sơ, khuôn mẫu, dụng cụ giữa các bộ phận không ai nắm đang ở đâu', 'Báo cáo sản lượng cuối ca phải gom từ nhiều tổ'],
+      lam: ['App nhập – xuất – tồn có cảnh báo tồn tối thiểu', 'Quản lý mượn – trả: ai mượn, mượn khi nào, quá hạn tự nhắc', 'Tổ trưởng nhập sản lượng trên điện thoại, quản lý xem báo cáo tức thì'],
+      cau: '“Mỗi bộ phận nhập phần của mình, số liệu về một chỗ, không còn gửi file qua lại.”' },
+    { ten: '🎓 Giáo viên – Đào tạo',
+      dau: ['Soạn bài kiểm tra, chấm điểm, tổng hợp điểm mất nhiều giờ', 'Tài liệu, audio, video rải rác nhiều nơi, học viên khó tìm', 'Điểm danh, theo dõi tiến độ từng người bằng tay'],
+      lam: ['App trắc nghiệm có audio, video, tự chấm điểm (chính là bài thực hành của khóa)', 'Trang ôn tập riêng cho lớp, học viên đăng nhập bằng email', 'Điểm danh, thống kê kết quả từng học viên ngay trong Google Sheet'],
+      cau: '“Đề mới chỉ cần nhập vào Google Sheet, app tự cập nhật cho cả lớp.”' },
+    { ten: '🛒 Kinh doanh – Bán hàng',
+      dau: ['Đơn hàng nhận qua Zalo, Facebook, ghi chép lộn xộn, sót đơn', 'Theo dõi khách hàng, lịch chăm sóc bằng trí nhớ', 'Thu tiền chuyển khoản phải đối chiếu thủ công'],
+      lam: ['Form đặt hàng gửi khách, đơn về thẳng Google Sheet, báo email cho bạn', 'Danh sách khách hàng, nhắc lịch gọi lại, lịch sử mua', 'Mã QR chuyển khoản tự xác nhận khi tiền vào'],
+      cau: '“Khách tự điền đơn, tôi chỉ việc giao hàng.”' }
+  ];
+  (function nghe() {
+    const tabs = $('#jobs'), box = $('#jobp');
+    const show = i => {
+      const n = NGHE[i];
+      tabs.querySelectorAll('.job').forEach((b, j) => b.classList.toggle('on', i === j));
+      box.innerHTML = '<div class="pain"><h3>😩 Việc thường gặp</h3><ul>' + n.dau.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
+        '<div class="gain"><h3>🚀 Webapp bạn tự làm được</h3><ul>' + n.lam.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
+        '<div class="quote">' + esc(n.cau) + '</div>';
+    };
+    tabs.innerHTML = NGHE.map((n, i) => '<button class="job" type="button" data-j="' + i + '">' + esc(n.ten) + '</button>').join('') +
+      '<button class="job" type="button" data-j="x">✨ Nghề khác</button>';
+    tabs.onclick = e => {
+      const b = e.target.closest('.job'); if (!b) return;
+      if (b.dataset.j === 'x') {
+        tabs.querySelectorAll('.job').forEach(x => x.classList.toggle('on', x === b));
+        box.innerHTML = '<div style="grid-column:1/-1"><h3>✨ Nghề nào cũng có việc lặp lại</h3><p style="margin:0">Cứ việc gì bạn đang làm bằng giấy, Excel hay tin nhắn mà lặp lại hằng ngày — nhập liệu, duyệt, nhắc hạn, tổng hợp báo cáo — đều có thể thành một webapp nhỏ. Hãy mang theo đúng một việc đang làm bạn mệt nhất đến lớp: bài thực hành sẽ bắt đầu từ đó.</p></div>';
+        return;
+      }
+      show(Number(b.dataset.j));
+    };
+    show(0);
+  })();
 
   /** Nhận 1 link, nhiều dòng "Tên | Link", hoặc mảng [{ten, link}] → các nút ▶ Xem thử */
   function demoList(v) {
