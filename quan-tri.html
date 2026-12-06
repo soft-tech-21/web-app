@@ -51,6 +51,40 @@
   .tile .n { font-size: 26px; font-weight: 700; }
   .tile .l { color: var(--muted); font-size: 13px; }
   .courses { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  /* bảng tổng quan (máy tính) · thẻ (điện thoại) */
+  .ovt { padding: 0; overflow: hidden; }
+  .ovt table { width: 100%; border-collapse: collapse; }
+  .ovt th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; padding: 11px 12px; background: #faf7f3; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .ovt td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .ovt tr.ovr { cursor: pointer; transition: background .1s; }
+  .ovt tr.ovr:hover { background: #fdfaf6; }
+  .ovt tr.ovr.on { background: #fff6ef; }
+  .ovt tr.ovr.on td { border-bottom-color: transparent; }
+  .ovt tr.ovr td:first-child { border-left: 4px solid var(--cc, #ccc); }
+  .ovt tr.ovd td { padding: 0 12px 14px 16px; background: #fff6ef; border-left: 4px solid var(--cc, #ccc); }
+  .ovt .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ovt .cid { font-weight: 700; font-size: 13px; } .ovt .cname { font-size: 13px; color: var(--muted); max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ovt .chev { color: var(--muted); font-size: 12px; width: 18px; text-align: center; transition: transform .15s; display: inline-block; }
+  .ovt tr.on .chev, .mcard.on .chev { transform: rotate(90deg); }
+  .ovdet { background: #fff; border: 1px solid #f1dfd2; border-radius: 12px; padding: 12px 14px; }
+  .ovdet .meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+  .ovdet .meta b { color: var(--ink); }
+  .ovdet .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .sw { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 13px; font-weight: 600; white-space: nowrap; user-select: none; }
+  .sw input { display: none; }
+  .sw i { width: 34px; height: 19px; border-radius: 99px; background: #d9d2c9; position: relative; transition: background .15s; flex: 0 0 34px; }
+  .sw i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: left .15s; }
+  .sw input:checked + i { background: var(--ok); } .sw input:checked + i::after { left: 17px; }
+  .sw span { color: var(--muted); } .sw input:checked ~ span { color: var(--ok); }
+  .ovm { display: none; }
+  .mcard { padding: 0; overflow: hidden; border-left: 5px solid var(--cc, #ccc); margin-bottom: 10px; }
+  .mcard .mh { padding: 12px 14px; cursor: pointer; }
+  .mcard .mh .t { font-weight: 700; font-size: 15px; margin: 4px 0 2px; line-height: 1.35; }
+  .mcard .mrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .mcard .mctl { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 8px 14px; border-top: 1px dashed var(--line); background: #fcfaf7; }
+  .mcard .mbody { padding: 0 12px 12px; display: none; } .mcard.on .mbody { display: block; }
+  @media (max-width: 700px) { .ovt { display: none; } .ovm { display: block; }
+    .ovdet .acts .slbtns { flex: 1 1 100% !important; } .ovdet .acts > button { flex: 1; } }
   .two { grid-template-columns: 1fr 1fr; }
   @media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
 
@@ -443,6 +477,7 @@
   <button data-nav="overview" class="on">Tổng quan</button>
   <button data-nav="slides">📽️ Slide bài giảng</button>
   <button data-nav="coupons">🏷️ Mã giảm giá</button>
+  <button data-nav="archived">📦 Lưu trữ</button>
   <button data-nav="setup">Thiết lập</button>
   <span id="who" class="who"></span>
   <button id="logout">Đăng xuất</button>
@@ -453,7 +488,7 @@
 <script>
 /* ================= tiện ích ================= */
 const PALETTE = ['#c96442', '#2f6fd0', '#2f9e6f', '#8a4fd6', '#d6961f', '#d14f7a', '#1f9aa8'];
-const STATUS_VN = { DRAFT: 'Nháp', OPEN: 'Đang mở', FULL: 'Đủ chỗ', CLOSED: 'Đã đóng ĐK', ARCHIVED: 'Đã lưu trữ' };
+const STATUS_VN = { DRAFT: 'Nháp', OPEN: 'Đang mở', FULL: 'Đủ chỗ', CLOSED: 'Tắt đăng ký', ARCHIVED: 'Đã lưu trữ' };
 const TT_VN = { DA_TT: 'Đã thanh toán', MIEN_PHI: 'Miễn phí', CHUA_TT: 'Chờ thanh toán', HOAN_TIEN: 'Hoàn tiền', NOVERIFY: 'Chưa xác thực email' };
 const $ = s => document.querySelector(s);
 const main = $('#main');
@@ -494,7 +529,7 @@ function copyBox(value) {
 }
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-copy]'); if (c) copyText(c.dataset.copy);
-  const n = e.target.closest('[data-nav]'); if (n) { const V = { setup: viewSetup, coupons: viewCoupons, slides: () => { SL_LOCK = null; viewSlides(); } }[n.dataset.nav]; V ? V() : viewOverview(); }
+  const n = e.target.closest('[data-nav]'); if (n) { const V = { setup: viewSetup, coupons: viewCoupons, archived: viewArchived, slides: () => { SL_LOCK = null; viewSlides(); } }[n.dataset.nav]; V ? V() : viewOverview(); }
 });
 
 function modal(html) { $('#modal').innerHTML = '<div class="mask"><div class="modal">' + html + '</div></div>'; }
@@ -673,35 +708,89 @@ async function viewOverview() {
       tile(t.khoa, 'Khóa học', '📚', 'c-blue') + tile(t.dang_mo, 'Đang mở đăng ký', '🚀', 'c-green') +
       tile(t.hoc_vien, 'Học viên đã thanh toán', '👥', 'c-purple') + tile(t.doanh_thu, 'Tổng doanh thu', '💰', 'c-orange') +
     '</div>' +
-    (OV.courses.length ? '<div class="grid courses">' + OV.courses.map(courseCard).join('') + '</div>'
-      : '<div class="card">Chưa có khóa học nào. Bấm “Tạo khóa mới”.</div>');
+    (OV.courses.length ? ovTable(OV.courses) + '<div class="ovm">' + OV.courses.map(ovCard).join('') + '</div>'
+      : '<div class="card">Chưa có khóa học nào đang hoạt động. Bấm “Tạo khóa mới”.</div>') +
+    (OV.so_luu_tru ? '<div style="text-align:center;margin:16px 0"><a href="#" id="toArch">📦 Xem ' + OV.so_luu_tru + ' khóa đã lưu trữ →</a></div>' : '');
+  if ((OV.tu_luu_tru || []).length) toast('📦 Đã tự lưu trữ ' + OV.tu_luu_tru.join(', ') + ' (đã học xong buổi cuối)');
+  if ($('#toArch')) $('#toArch').onclick = e => { e.preventDefault(); viewArchived(); };
   $('#newC').onclick = () => courseForm(null);
   const ts = $('#toSetup'); if (ts) ts.onclick = e => { e.preventDefault(); viewSetup(); };
-  document.querySelectorAll('[data-course]').forEach(el => el.onclick = e => {
-    if (e.target.closest('[data-copy]') || e.target.closest('.clinks a')) return;   // sao chép / mở link: không mở trang khóa
+  main.querySelectorAll('[data-reg]').forEach(inp => inp.onchange = () => toggleReg(inp));
+  main.querySelectorAll('[data-course]').forEach(el => el.onclick = e => {
+    if (e.target.closest('[data-copy]') || e.target.closest('.clinks a') || e.target.closest('.sw')) return;   // sao chép / mở link / công tắc: không mở rộng dòng
     const mt = e.target.closest('[data-meet]'); if (mt) return meetForm(mt.dataset.meet, mt.dataset.cur);
     const dc = e.target.closest('[data-docs]'); if (dc) return openDocs(dc.dataset.docs, dc);
+    const ar = e.target.closest('[data-arch]'); if (ar) return archiveCourse(ar.dataset.arch);
     const pb = e.target.closest('[data-pbuoi]'); if (pb) return playCourseSlides(pb.dataset.pcourse, Number(pb.dataset.pbuoi));
     const sl = e.target.closest('[data-slide]'); if (sl) return openCourseSlides(sl.dataset.slide);
-    viewCourse(el.dataset.course);
+    const ed = e.target.closest('[data-edit]'); if (ed) return quickEdit(ed.dataset.edit, ed);
+    const op = e.target.closest('[data-view]'); if (op) return viewCourse(op.dataset.view);
+    if (e.target.closest('.ovdet')) return;                                    // bấm vào vùng trống trong thẻ chi tiết: giữ nguyên
+    ovToggle(el.dataset.course);
   });
 }
-function tile(n, l, ic, cls) { return '<div class="card tile ' + (cls || '') + '"><div class="ti">' + (ic || '') + '</div><div><div class="n">' + esc(n) + '</div><div class="l">' + esc(l) + '</div></div></div>'; }
-
-function courseCard(c) {
-  const col = color(c.course_id), s = c.stats;
-  const pct = c.so_cho_toi_da ? Math.min(100, Math.round(s.da_tt / c.so_cho_toi_da * 100)) : 0;
-  return '<div class="card ccard" data-course="' + esc(c.course_id) + '">' +
-    '<div class="band" style="background:' + col + '"></div><div class="body">' +
-    '<div style="display:flex;gap:6px;align-items:center"><span class="pill" style="background:' + col + '1a;color:' + col + '">' + esc(c.course_id) + '</span>' +
-    statusPill(c.trang_thai) + '<span class="sp" style="flex:1"></span><span class="progress">Chuẩn bị ' + stepsCount(c.checklist) + '</span></div>' +
-    '<div class="title">' + esc(c.ten_khoa) + '</div>' +
-    '<div class="muted" style="font-size:13px">📅 ' + esc(c.ngay || 'Chưa đặt ngày') + (c.gio ? ' · ' + esc(c.gio) : '') + ' · ' + esc(c.hoc_phi_text) + '</div>' +
-    (c.so_cho_toi_da ? '<div class="bar"><i style="width:' + pct + '%;background:' + col + '"></i></div>' +
-      '<div class="muted" style="font-size:12px;margin-top:3px">' + s.da_tt + '/' + c.so_cho_toi_da + ' chỗ</div>' : '') +
-    '<div class="nums"><div><b>' + s.tong + '</b><span>Đăng ký</span></div><div><b>' + s.da_tt + '</b><span>Đã TT</span></div>' +
-    '<div><b>' + s.cho_tt + '</b><span>Chờ TT</span></div><div><b>' + s.san_pham + '</b><span>Sản phẩm</span></div></div>' +
-    '<div class="rev"><span>💰 Doanh thu khóa</span><b>' + esc(s.doanh_thu) + '</b></div>' +
+let OV_OPEN = '', FORM_BACK = '';
+/** Bấm ✏️ Sửa trên dòng: tải đầy đủ thông tin khóa rồi mở form sửa; lưu xong quay lại Tổng quan */
+async function quickEdit(id, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
+  const r = await api('adminCourse', id).catch(() => ({ ok: false, message: 'Lỗi kết nối' }));
+  if (btn) { btn.disabled = false; btn.textContent = '✏️ Sửa'; }
+  if (!r.ok) return toast(r.message, true);
+  FORM_BACK = 'overview'; courseForm(r.course);
+}
+/** Mở / thu gọn thông tin của 1 khóa (cùng lúc chỉ mở 1 khóa) */
+function ovToggle(id) {
+  OV_OPEN = OV_OPEN === id ? '' : id;
+  main.querySelectorAll('tr.ovr').forEach(r => r.classList.toggle('on', r.dataset.course === OV_OPEN));
+  main.querySelectorAll('tr.ovd').forEach(r => r.classList.toggle('hidden', r.dataset.for !== OV_OPEN));
+  main.querySelectorAll('.mcard').forEach(m => m.classList.toggle('on', m.dataset.course === OV_OPEN));
+}
+/** Công tắc Mở đăng ký: bật = OPEN, tắt = Nháp (ẩn khỏi trang chung, không nhận đăng ký) */
+function regSwitch(c) {
+  if (c.dang_hoc && c.trang_thai !== 'DRAFT') return '<span class="pill st-FULL" title="Buổi 1 đã bắt đầu: không nhận đăng ký mới. Khóa tự lưu trữ khi buổi cuối kết thúc">🎓 Đang học</span>';
+  const on = c.trang_thai === 'OPEN' || c.trang_thai === 'FULL';
+  return '<label class="sw" title="' + (on ? 'Đang nhận đăng ký — tắt để chuyển về Nháp' : 'Bật để mở đăng ký') + '"><input type="checkbox" data-reg="' + esc(c.course_id) + '"' + (on ? ' checked' : '') + '><i></i>' +
+    '<span>' + (on ? (c.trang_thai === 'FULL' ? 'Đủ chỗ' : 'Đang mở') : (c.trang_thai === 'CLOSED' ? 'Tắt ĐK' : 'Nháp')) + '</span></label>';
+}
+async function toggleReg(inp) {
+  const id = inp.dataset.reg, c = OV.courses.find(x => x.course_id === id), on = inp.checked;
+  if (on) {
+    const miss = (c.checklist || []).filter(i => !i.done && !i.optional && i.key !== 'open' && i.key !== 'archive');
+    if (miss.length && !(await confirmBox('🚀 Mở đăng ký khóa ' + id + '?', 'Link đăng ký sẽ nhận người học ngay.' +
+        (miss.length ? '<p class="alert warn" style="margin-top:10px">⚠️ Checklist chuẩn bị chưa xong:</p>' + stepsList(miss) : ''), 'Mở đăng ký'))) { inp.checked = false; return; }
+  }
+  inp.disabled = true;
+  const r = await api('adminSetStatus', id, on ? 'OPEN' : 'DRAFT').catch(() => ({ ok: false, message: 'Lỗi kết nối' }));
+  inp.disabled = false;
+  if (!r.ok) { inp.checked = !on; return toast(r.message, true); }
+  c.trang_thai = on ? 'OPEN' : 'DRAFT';
+  toast(on ? '🚀 Đã mở đăng ký ' + id : 'Đã tắt đăng ký ' + id + ' (về Nháp)');
+  main.querySelectorAll('[data-reg="' + id + '"]').forEach(x => { const w = document.createElement('span'); w.innerHTML = regSwitch(c); const n = w.firstChild; x.closest('.sw').replaceWith(n); const ni = n.querySelector('input'); if (ni) ni.onchange = () => toggleReg(ni); });
+  OV.totals.dang_mo = OV.courses.filter(x => x.trang_thai === 'OPEN').length;
+}
+function ovTable(list) {
+  return '<div class="card ovt"><div class="tbl-wrap" style="margin:0"><table><thead><tr><th style="width:30%">Khóa học</th><th>Khai giảng</th><th class="num">Đăng ký</th><th class="num">Đã TT</th><th class="num">Doanh thu</th><th>Chuẩn bị</th><th>Đăng ký</th><th></th></tr></thead><tbody>' +
+    list.map(c => {
+      const col = color(c.course_id), s = c.stats, open = OV_OPEN === c.course_id;
+      return '<tr class="ovr' + (open ? ' on' : '') + '" data-course="' + esc(c.course_id) + '" style="--cc:' + col + '">' +
+        '<td><div style="display:flex;align-items:center;gap:6px"><span class="chev">▶</span><div style="min-width:0"><div class="cid" style="color:' + col + '">' + esc(c.course_id) + '</div><div class="cname" title="' + esc(c.ten_khoa) + '">' + esc(c.ten_khoa) + '</div></div></div></td>' +
+        '<td style="white-space:nowrap;font-size:13.5px">' + (c.ngay ? esc(c.ngay) + '<div class="muted" style="font-size:12px">' + esc(c.gio || '') + (c.so_buoi > 1 ? ' · ' + c.so_buoi + ' buổi' : '') + '</div>' : '<span class="muted">Chưa đặt ngày</span>') + '</td>' +
+        '<td class="num">' + s.tong + (s.cho_tt ? '<div class="muted" style="font-size:11.5px">' + s.cho_tt + ' chờ TT</div>' : '') + '</td>' +
+        '<td class="num"><b>' + s.da_tt + '</b>' + (c.so_cho_toi_da ? '<span class="muted">/' + c.so_cho_toi_da + '</span>' : '') + '</td>' +
+        '<td class="num">' + esc(s.doanh_thu) + '</td>' +
+        '<td><span class="progress">' + stepsCount(c.checklist) + '</span></td>' +
+        '<td>' + regSwitch(c) + '</td>' +
+        '<td style="text-align:right"><button class="small ghost" data-arch="' + esc(c.course_id) + '" title="Lưu trữ khóa này (cất sang trang Lưu trữ)">📦</button></td></tr>' +
+        '<tr class="ovd' + (open ? '' : ' hidden') + '" data-for="' + esc(c.course_id) + '" data-course="' + esc(c.course_id) + '" style="--cc:' + col + '"><td colspan="8">' + ovDetail(c) + '</td></tr>';
+    }).join('') + '</tbody></table></div></div>';
+}
+/** Thẻ thông tin cần thiết của 1 khóa (hiện khi chọn dòng). Đầy đủ: bấm Sửa / Trang khóa */
+function ovDetail(c) {
+  const s = c.stats;
+  return '<div class="ovdet">' +
+    '<div class="meta"><span>📅 <b>' + esc(c.ngay || 'Chưa đặt ngày') + '</b>' + (c.gio ? ' · ' + esc(c.gio) : '') + '</span><span>💵 ' + esc(c.hoc_phi_text) + '</span>' +
+      '<span>👥 <b>' + s.da_tt + '</b> đã TT' + (c.so_cho_toi_da ? ' / ' + c.so_cho_toi_da + ' chỗ' : '') + '</span><span>📦 ' + s.san_pham + ' sản phẩm</span>' +
+      (s.co_hoc ? '<span title="Học viên đã nhận slide PDF / có đi học">' + (s.da_gui_slide >= s.co_hoc ? '✅ Đã gửi PDF slide' : '📤 Slide PDF ' + s.da_gui_slide + '/' + s.co_hoc) + '</span>' : '') + '</div>' +
     ((c.ma_giam_gia || []).length ? '<div class="ccp"><span class="muted">🏷️ Mã giảm giá</span>' + c.ma_giam_gia.map(k =>
       '<button class="cpchip" data-copy="' + esc(k.ma) + '" title="Bấm để sao chép · giảm ' + k.pct + '% giá gốc (−' + esc(k.giam) + ')' + (k.ghi_chu ? ' · ' + esc(k.ghi_chu) : '') + '">' +
       '<code>' + esc(k.ma) + '</code><span>−' + k.pct + '%</span><i>⧉</i></button>').join('') + '</div>' : '') +
@@ -714,10 +803,22 @@ function courseCard(c) {
           '<button class="lk sq" data-copy="' + esc(c.link_tai_lieu) + '" title="Sao chép link thư mục tài liệu">⧉</button>'
         : '<button class="lk off" data-docs="' + esc(c.course_id) + '" title="Tạo thư mục tài liệu trên Drive cho khóa này">📁 Tạo thư mục tài liệu</button>') +
     '</div>' +
-    '<div class="cfoot"><div class="slbtns">' + slideButtons(c.course_id, c.so_buoi) + '</div>' +
-      (s.co_hoc ? '<span class="muted" style="font-size:12px;white-space:nowrap" title="Học viên đã nhận slide PDF / có đi học">' + (s.da_gui_slide >= s.co_hoc ? '✅ Đã gửi PDF' : '📤 ' + s.da_gui_slide + '/' + s.co_hoc) + '</span>' : '') + '</div>' +
-    '</div></div>';
+    '<div class="acts"><div class="slbtns" style="flex:1">' + slideButtons(c.course_id, c.so_buoi) + '</div>' +
+      '<button class="small ghost" data-edit="' + esc(c.course_id) + '" title="Sửa đầy đủ thông tin khóa">✏️ Sửa</button>' +
+      '<button class="small primary" data-view="' + esc(c.course_id) + '" title="Học viên, sản phẩm, chấm điểm, checklist">Trang khóa →</button></div>' +
+  '</div>';
 }
+/** Thẻ khóa trên điện thoại: gọn, chạm để mở thông tin cần thiết */
+function ovCard(c) {
+  const col = color(c.course_id), s = c.stats;
+  return '<div class="card mcard' + (OV_OPEN === c.course_id ? ' on' : '') + '" data-course="' + esc(c.course_id) + '" style="--cc:' + col + '">' +
+    '<div class="mh"><div class="mrow"><b style="color:' + col + '">' + esc(c.course_id) + '</b><span style="flex:1"></span><span class="progress">' + stepsCount(c.checklist) + '</span><span class="chev">▶</span></div>' +
+      '<div class="t">' + esc(c.ten_khoa) + '</div>' +
+      '<div class="mrow"><span>📅 ' + esc(c.ngay || 'Chưa đặt ngày') + '</span><span>· ' + s.tong + ' ĐK · <b style="color:var(--ink)">' + s.da_tt + '</b> đã TT</span><span>· ' + esc(s.doanh_thu) + '</span></div></div>' +
+    '<div class="mctl">' + regSwitch(c) + '<button class="small ghost" data-arch="' + esc(c.course_id) + '" title="Lưu trữ khóa này">📦 Lưu trữ</button></div>' +
+    '<div class="mbody">' + ovDetail(c) + '</div></div>';
+}
+function tile(n, l, ic, cls) { return '<div class="card tile ' + (cls || '') + '"><div class="ti">' + (ic || '') + '</div><div><div class="n">' + esc(n) + '</div><div class="l">' + esc(l) + '</div></div></div>'; }
 
 /* ================= thiết lập ================= */
 async function viewSetup() {
@@ -831,7 +932,7 @@ async function couponForm(k) {
 
 /* ================= chi tiết khóa ================= */
 async function viewCourse(id, keepTab) {
-  setNav(''); loading();
+  setNav(''); loading(); FORM_BACK = '';
   if (!keepTab) TAB = 'regs';
   const r = await api('adminCourse', id);
   if (!r.ok) { toast(r.message, true); return viewOverview(); }
@@ -876,10 +977,9 @@ function actionButtons(c) {
   const b = (act, text, cls) => '<button class="' + (cls || '') + '" data-act="' + act + '">' + text + '</button>';
   const common = b('edit', '✏️ Sửa thông tin', 'ghost') + b('banner', '🎨 Banner', 'ghost') + b('clone', '⧉ Nhân bản', 'ghost');
   switch (c.trang_thai) {
-    case 'DRAFT': return common + b('OPEN', '🚀 Mở đăng ký', 'primary');
-    case 'OPEN': case 'FULL': return common + b('CLOSED', 'Đóng đăng ký', 'primary');
-    case 'CLOSED': return common + b('OPEN', 'Mở lại') + b('ARCHIVED', '📦 Lưu trữ khóa', 'primary');
-    case 'ARCHIVED': return b('clone', '⧉ Mở khóa mới từ khóa này', 'primary') + b('CLOSED', 'Bỏ lưu trữ', 'ghost') + b('edit', '✏️ Sửa', 'ghost');
+    case 'DRAFT': case 'CLOSED': return common + b('ARCHIVED', '📦 Lưu trữ', 'ghost') + b('OPEN', '🚀 Mở đăng ký', 'primary');
+    case 'OPEN': case 'FULL': return common + b('ARCHIVED', '📦 Lưu trữ', 'ghost') + b('DRAFT', '⏸ Tắt đăng ký', 'ghost');
+    case 'ARCHIVED': return b('clone', '⧉ Mở khóa mới từ khóa này', 'primary') + b('DRAFT', '↩ Khôi phục', 'ghost') + b('edit', '✏️ Sửa', 'ghost');
     default: return common;
   }
 }
@@ -893,9 +993,11 @@ async function courseAction(act, prepDone) {
     OPEN: ['Mở đăng ký khóa ' + c.course_id + '?', 'Link đăng ký sẽ nhận người học ngay.' +
       (prepDone ? '' : '<p class="alert warn" style="margin-top:10px">⚠️ Checklist chuẩn bị chưa xong:</p>' +
         stepsList(CUR.checklist.filter(i => !i.done && !i.optional && i.key !== 'open'))), 'Mở đăng ký'],
-    CLOSED: ['Đóng đăng ký khóa ' + c.course_id + '?', 'Người học sẽ không đăng ký được nữa. Học viên đã thanh toán vẫn giữ nguyên.', 'Đóng đăng ký'],
+    DRAFT: c.trang_thai === 'ARCHIVED' ? ['Khôi phục khóa ' + c.course_id + '?', 'Khóa về lại Tổng quan ở trạng thái Nháp (chưa nhận đăng ký). Khóa đã học xong sẽ không bị tự lưu trữ lần nữa.', 'Khôi phục']
+      : ['Tắt đăng ký khóa ' + c.course_id + '?', 'Khóa chuyển về Nháp: ẩn khỏi trang chung, người mới không đăng ký được. Học viên đã thanh toán vẫn giữ nguyên.', 'Tắt đăng ký'],
     ARCHIVED: ['Lưu trữ khóa ' + c.course_id + '?', 'Dùng khi khóa đã học xong. Link đăng ký cũ sẽ báo “Khóa học đã kết thúc” và gợi ý khóa đang mở. Mọi dữ liệu (học viên, thanh toán, sản phẩm) vẫn được giữ.', 'Lưu trữ']
   };
+  if (act === 'ARCHIVED') return archiveCourse(c.course_id, c.trang_thai);
   const t = texts[act];
   if (!(await confirmBox(t[0], t[1], t[2]))) return;
   const r = await api('adminSetStatus', c.course_id, act);
@@ -1352,6 +1454,8 @@ function courseForm(c) {
       const r = await api('adminSaveCourse', data, isNew);
       if (!r.ok) return toast(r.message, true);
       closeModal(); toast(isNew ? 'Đã tạo khóa ' + r.course_id : 'Đã lưu');
+      if (FORM_BACK === 'overview' && !isNew) { FORM_BACK = ''; OV_OPEN = r.course_id; return viewOverview(); }
+      FORM_BACK = '';
       await viewCourse(r.course_id, true);
       if (thenBanner) return bannerTool(r.course_id);
       if (data.ngay_khai_giang && (isNew || dateChanged)) {
@@ -1819,6 +1923,41 @@ if (TOKEN) viewOverview().catch(() => {}); else viewLogin();
 
 /* ================= SLIDE BÀI GIẢNG ================= */
 let SL = null, SL_BUOI = Number(load('sl_buoi')) || 1, SL_COURSE = '', SL_LOCK = null;
+/** Lưu trữ khóa ngay, ở bất kỳ trạng thái nào (không cần đóng đăng ký trước) */
+async function archiveCourse(id, st) {
+  const c = (OV && OV.courses || []).find(x => x.course_id === id) || (CUR && CUR.course && CUR.course.course_id === id ? CUR.course : null);
+  st = st || (c && c.trang_thai) || '';
+  const paid = c && c.stats ? c.stats.da_tt : (CUR && CUR.stats && CUR.course.course_id === id ? CUR.stats.da_tt : 0);
+  const warn = (st === 'OPEN' || st === 'FULL') ? '<p class="alert warn" style="margin:10px 0 0">Khóa đang <b>mở đăng ký</b> — lưu trữ xong, link đăng ký sẽ báo “Khóa học đã kết thúc” và gợi ý khóa khác đang mở.</p>' : '';
+  if (!(await confirmBox('📦 Lưu trữ khóa ' + id + '?', 'Khóa được cất sang trang <b>📦 Lưu trữ</b>, không hiện ở Tổng quan nữa. Mọi dữ liệu' + (paid ? ' (' + paid + ' học viên đã thanh toán, thanh toán, sản phẩm)' : ' (học viên, thanh toán, sản phẩm)') + ' vẫn được giữ; khôi phục lúc nào cũng được.' + warn, 'Lưu trữ'))) return;
+  const r = await api('adminSetStatus', id, 'ARCHIVED');
+  if (!r.ok) return toast(r.message, true);
+  toast('Đã lưu trữ khóa ' + id);
+  if (OV) { OV.courses = OV.courses.filter(x => x.course_id !== id); OV.so_luu_tru = (OV.so_luu_tru || 0) + 1; }
+  viewOverview();
+}
+/** Trang khóa đã lưu trữ */
+async function viewArchived() {
+  $('#top').classList.remove('hidden'); setNav('archived'); loading();
+  const r = await api('adminArchived');
+  if (!r.ok) return main.innerHTML = '<div class="alert err">' + esc(r.message || 'Không tải được') + '</div>';
+  main.innerHTML = '<div class="head"><h1>📦 Khóa đã lưu trữ</h1><span class="sp"></span><span class="muted">' + r.list.length + ' khóa</span></div>' +
+    (r.list.length ? '<div class="card"><div class="tbl-wrap"><table><thead><tr><th>Khóa</th><th>Khai giảng</th><th>Đăng ký</th><th>Đã TT</th><th>Doanh thu</th><th></th></tr></thead><tbody>' +
+      r.list.map(k => '<tr><td><a href="#" data-open="' + esc(k.course_id) + '"><b>' + esc(k.course_id) + '</b></a><br><span class="muted" style="font-size:12.5px">' + esc(k.ten_khoa) + '</span></td>' +
+        '<td style="white-space:nowrap">' + esc(k.ngay) + '</td><td>' + k.dang_ky + '</td><td>' + k.da_tt + '</td><td style="white-space:nowrap">' + esc(k.doanh_thu) + '</td>' +
+        '<td style="white-space:nowrap;text-align:right"><button class="small ghost" data-open="' + esc(k.course_id) + '">Xem</button> ' +
+        '<button class="small" data-restore="' + esc(k.course_id) + '" data-paid="' + k.da_tt + '" title="Đưa về Tổng quan">↩ Khôi phục</button></td></tr>').join('') +
+      '</tbody></table></div></div>'
+      : '<div class="card">Chưa có khóa nào được lưu trữ. Khóa tự lưu trữ khi buổi học cuối kết thúc; hoặc bấm 📦 trên dòng khóa ở trang Tổng quan.</div>');
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = e => { e.preventDefault(); viewCourse(b.dataset.open); });
+  document.querySelectorAll('[data-restore]').forEach(b => b.onclick = async () => {
+    const to = 'DRAFT';                                               // về Tổng quan ở dạng Nháp; bật “Mở đăng ký” trên dòng nếu cần
+    const x = await api('adminSetStatus', b.dataset.restore, to);
+    if (!x.ok) return toast(x.message, true);
+    toast('Đã khôi phục ' + b.dataset.restore + ' (' + STATUS_VN[to] + ')'); viewArchived();
+  });
+}
+
 /** Thêm / sửa link Google Meet ngay trên thẻ khóa */
 function meetForm(id, cur) {
   modal('<h2>🎥 Link Google Meet · ' + esc(id) + '</h2>' +
