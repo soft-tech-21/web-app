@@ -22,7 +22,7 @@ const CAU_HINH = {
   TEN_GV: 'Nguyễn Hoàng Vũ',
   HOC_PHI: '1.000.000đ',     // hiện khi chưa tải được lịch; có lịch thì lấy học phí thật của các lớp
   LINK_TRANG: 'https://soft-tech-21.github.io/web-app/',
-  DEMO: '',          // để trống = lấy link webapp mẫu từ Apps Script
+  DEMO: '',          // để trống = lấy danh sách webapp mẫu từ trang quản trị (Thiết lập → Webapp mẫu). Muốn ghi cứng: 'App trắc nghiệm | https://…\nApp quản lý lớp | https://…'
   ZALO: '',          // vd '0901234567' → hiện nút nhắn Zalo
   EMAIL: '',         // vd 'ten@gmail.com'
   FACEBOOK: ''       // vd 'https://facebook.com/ten.trang'
@@ -149,9 +149,7 @@ const CAU_HINH = {
       <div>
         <h3>👀 Xem thử webapp bạn sẽ tự làm được</h3>
         <p>Sau 2 buổi, bạn có một app trắc nghiệm chạy thật: câu hỏi có audio, video, dữ liệu lưu trong Google Sheet, đăng nhập bằng email có mã xác thực, mật khẩu an toàn.</p>
-        <div class="acts" style="flex-direction:row;flex-wrap:wrap;margin-top:12px">
-          <a class="btn pri" id="demoBtn" href="#" target="_blank" rel="noopener">▶ Mở webapp mẫu</a>
-        </div>
+        <div class="acts" id="demoBtns" style="flex-direction:row;flex-wrap:wrap;margin-top:12px"></div>
       </div>
       <div class="mock"><div class="bar"><i></i><i></i><i></i></div><div class="bd"><b>Câu 3/10</b><div class="in">🔊 ▶ ━━━━ 0:12</div><div class="in">A. Bonjour</div><div class="in" style="border-color:#2f9e6f;background:#e3f3e8;color:#2f7d4f;font-weight:700">B. Merci ✓</div><div class="bt">Câu tiếp →</div></div></div>
     </div>
@@ -228,11 +226,20 @@ const CAU_HINH = {
   if (CAU_HINH.EMAIL) ct.push('<a class="btn sm sec" href="mailto:' + esc(CAU_HINH.EMAIL) + '">✉️ ' + esc(CAU_HINH.EMAIL) + '</a>');
   $('#contact').innerHTML = ct.join('');
 
-  function setDemo(url) {
-    const b = $('#demoBtn');
-    if (!url) { b.closest('section').style.display = 'none'; return; }
-    b.closest('section').style.display = '';
-    bindLink(b, url);
+  /** Nhận 1 link, nhiều dòng "Tên | Link", hoặc mảng [{ten, link}] → các nút ▶ Xem thử */
+  function demoList(v) {
+    if (Array.isArray(v)) return v.filter(d => d && d.link);
+    return String(v || '').split(/\r?\n/).map(l => {
+      const p = l.split('|').map(x => x.trim()), link = p.find(x => /^https?:\/\//.test(x)) || '', ten = p.find(x => x && !/^https?:\/\//.test(x)) || '';
+      return link ? { ten: ten, link: link } : null;
+    }).filter(Boolean);
+  }
+  function setDemo(v) {
+    const list = demoList(v), box = $('#demoBtns'), sec = box.closest('section');
+    if (!list.length) { sec.style.display = 'none'; return; }
+    sec.style.display = '';
+    box.innerHTML = list.map((d, i) => '<a class="btn ' + (i ? 'sec' : 'pri') + '" href="' + esc(d.link) + '" target="_blank" rel="noopener">▶ ' +
+      esc(d.ten || (list.length > 1 ? 'Webapp mẫu ' + (i + 1) : 'Mở webapp mẫu')) + '</a>').join('');
   }
   if (CAU_HINH.DEMO) setDemo(CAU_HINH.DEMO);
 
@@ -246,7 +253,7 @@ const CAU_HINH = {
     return (m[2] ? so[m[2].toLowerCase()] : 'CN') + ' · ' + m[3];
   }
   function render(d) {
-    if (!CAU_HINH.DEMO) setDemo(d.link_demo);
+    if (!CAU_HINH.DEMO) setDemo(d.demos && d.demos.length ? d.demos : d.link_demo);
     if (d.ten_gv && !CAU_HINH.TEN_GV) $('#gv').textContent = d.ten_gv;
     $('#upd').textContent = d.cap_nhat ? 'cập nhật ' + d.cap_nhat : '';
     const list = d.khoa || [];
