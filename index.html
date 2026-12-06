@@ -408,7 +408,7 @@ const CAU_HINH = {
   // Lấy lịch từ Apps Script: hiện ngay bản lưu lần trước, rồi cập nhật bản mới
   try { const c = JSON.parse(localStorage.getItem('khoahoc_cache') || 'null'); if (c && c.khoa) render(c); } catch (e) { /* bỏ qua */ }
   if (!CAU_HINH.API || CAU_HINH.API.indexOf('DAN_MA') >= 0) return fail();
-  const url = CAU_HINH.API + (CAU_HINH.API.indexOf('?') < 0 ? '?' : '&') + 'api=khoa';
+  const url = CAU_HINH.API + (CAU_HINH.API.indexOf('?') < 0 ? '?' : '&') + 'api=khoa&t=' + Date.now();   // t=…: không dùng bản cũ trình duyệt lưu
   const ok = d => { if (!d || !d.ok) return fail(); render(d); try { localStorage.setItem('khoahoc_cache', JSON.stringify(d)); } catch (e) { /* bỏ qua */ } };
   const jsonp = () => {
     const cb = 'nhanKhoa' + Date.now(); const s = document.createElement('script');
@@ -419,7 +419,7 @@ const CAU_HINH = {
   };
   const ctl = window.AbortController ? new AbortController() : null;
   const tm = setTimeout(() => ctl && ctl.abort(), 12000);
-  fetch(url, ctl ? { signal: ctl.signal } : {}).then(r => r.json()).then(d => { clearTimeout(tm); ok(d); }).catch(() => { clearTimeout(tm); jsonp(); });
+  fetch(url, ctl ? { signal: ctl.signal, cache: 'no-store' } : { cache: 'no-store' }).then(r => r.json()).then(d => { clearTimeout(tm); ok(d); }).catch(() => { clearTimeout(tm); jsonp(); });
 })();
 </script>
 </body>
