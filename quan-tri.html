@@ -83,6 +83,12 @@
   .mcard .mrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
   .mcard .mctl { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 8px 14px; border-top: 1px dashed var(--line); background: #fcfaf7; }
   .mcard .mbody { padding: 0 12px 12px; display: none; } .mcard.on .mbody { display: block; }
+  /* danh sách webapp mẫu (nhiều app) */
+  .dmrow { display: grid; grid-template-columns: 26px minmax(120px, 1fr) minmax(180px, 2fr) 34px 34px; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .dmrow .no { font-weight: 700; color: var(--muted); text-align: center; font-size: 13px; }
+  .dmrow input { margin: 0; } .dmrow .sq { padding: 7px 0; text-align: center; text-decoration: none; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: #fff; font-size: 13px; }
+  .dmrow .sq.off { opacity: .35; pointer-events: none; }
+  @media (max-width: 560px) { .dmrow { grid-template-columns: 22px 1fr 34px 34px; } .dmrow .d_l { grid-column: 2 / -1; grid-row: 2; } }
   @media (max-width: 700px) { .ovt { display: none; } .ovm { display: block; }
     .ovdet .acts .slbtns { flex: 1 1 100% !important; } .ovdet .acts > button { flex: 1; } }
   .two { grid-template-columns: 1fr 1fr; }
@@ -820,6 +826,45 @@ function ovCard(c) {
 }
 function tile(n, l, ic, cls) { return '<div class="card tile ' + (cls || '') + '"><div class="ti">' + (ic || '') + '</div><div><div class="n">' + esc(n) + '</div><div class="l">' + esc(l) + '</div></div></div>'; }
 
+/* ---------- Danh sách webapp mẫu: mỗi app 1 dòng Tên + Link (lưu dạng "Tên | Link" mỗi dòng) ---------- */
+function demoRows(text) {
+  return String(text || '').split(/\r?\n/).map(l => {
+    const p = l.split('|').map(x => x.trim());
+    const link = p.find(x => /^https?:\/\//.test(x)) || '', ten = p.find(x => x && !/^https?:\/\//.test(x)) || '';
+    return (link || ten) ? { ten: ten, link: link } : null;
+  }).filter(Boolean);
+}
+function demoEditor(id, text, hint) {
+  return '<div id="' + id + '" class="dmed"></div>' +
+    '<button type="button" class="small ghost" data-dmadd="' + id + '" style="margin-top:2px">＋ Thêm webapp</button>' +
+    (hint ? '<div class="muted" style="font-size:12.5px;margin-top:6px">' + hint + '</div>' : '') +
+    ((DM_INIT[id] = String(text || '')), '');
+}
+const DM_INIT = {};
+function demoEditorBind(id) {
+  const box = document.getElementById(id); if (!box) return;
+  let rows = demoRows(DM_INIT[id]);
+  if (!rows.length) rows = [{ ten: '', link: '' }];
+  const draw = () => {
+    box.innerHTML = rows.map((r, i) => '<div class="dmrow" data-i="' + i + '"><span class="no">' + (i + 1) + '</span>' +
+      '<input class="d_t" placeholder="Tên app (vd. App trắc nghiệm)" value="' + esc(r.ten) + '">' +
+      '<input class="d_l" type="url" placeholder="https://…/exec" value="' + esc(r.link) + '">' +
+      '<a class="sq' + (/^https?:\/\//.test(r.link) ? '' : ' off') + '" href="' + esc(r.link || '#') + '" target="_blank" rel="noopener" title="Mở thử">↗</a>' +
+      '<button type="button" class="sq" title="Xóa dòng này">✕</button></div>').join('');
+    box.querySelectorAll('.dmrow').forEach(el => {
+      const i = Number(el.dataset.i);
+      el.querySelector('.d_t').oninput = e => { rows[i].ten = e.target.value; };
+      el.querySelector('.d_l').oninput = e => { rows[i].link = e.target.value.trim(); const a = el.querySelector('a.sq'); a.href = rows[i].link || '#'; a.classList.toggle('off', !/^https?:\/\//.test(rows[i].link)); };
+      el.querySelector('button.sq').onclick = () => { rows.splice(i, 1); if (!rows.length) rows.push({ ten: '', link: '' }); draw(); };
+    });
+  };
+  draw();
+  const add = document.querySelector('[data-dmadd="' + id + '"]');
+  if (add) add.onclick = () => { rows.push({ ten: '', link: '' }); draw(); box.querySelector('.dmrow:last-child .d_t').focus(); };
+  box._value = () => rows.filter(r => r.link || r.ten).map(r => (r.ten ? r.ten.replace(/\|/g, '/') + ' | ' : '') + r.link).join('\n');
+}
+function demoEditorValue(id) { const b = document.getElementById(id); return b && b._value ? b._value() : ''; }
+
 /* ================= thiết lập ================= */
 async function viewSetup() {
   $('#top').classList.remove('hidden'); setNav('setup'); loading();
@@ -835,6 +880,11 @@ async function viewSetup() {
         : '<p class="alert warn">Chưa có link web app. Hãy dán link /exec vào Settings → WEB_APP_URL.</p>') +
       '<p class="muted" style="font-size:13px;margin-top:16px">Hạn mức email còn lại hôm nay: <b>' + OV.quota + '</b> (mỗi học viên dùng khoảng 3 email)</p>' +
     '</div></div>' +
+    '<div class="card sec sec-link" style="margin-top:14px"><h2>👀 Webapp mẫu trên trang chung</h2>' +
+    '<p class="muted" style="margin-top:0">Các nút “▶ Xem thử” trên trang chung GitHub' + (OV.link_trang_chung ? ' (<a href="' + esc(OV.link_trang_chung) + '" target="_blank" rel="noopener">mở trang ↗</a>)' : '') +
+      '. Gắn nhiều app khác nhau để người xem chọn. Để trống = tự gộp link demo của các khóa đang mở.</p>' +
+    demoEditor('dm_chung', OV.demo_chung) +
+    '<div style="margin-top:10px"><button class="primary" id="dmSave">Lưu webapp mẫu</button></div></div>' +
     '<div class="card sec sec-link" style="margin-top:14px"><h2>🔑 Mật khẩu quản trị</h2>' +
     '<p class="muted" style="margin-top:0">Mật khẩu lưu dạng băm có muối trong Script Properties (không nằm trong sheet). Quên mật khẩu: đăng xuất → “Quên / đặt mật khẩu” → nhận mã qua email admin.</p>' +
     '<button class="primary" id="chgPw">Đổi mật khẩu</button></div>' +
@@ -842,6 +892,15 @@ async function viewSetup() {
     '<li>Lưu code trong Apps Script.</li><li>Triển khai → Quản lý triển khai → ✏️ Chỉnh sửa.</li>' +
     '<li>Phiên bản: <b>Phiên bản mới</b> → Triển khai. Link /exec và link webhook giữ nguyên.</li></ol></div>';
   $('#chgPw').onclick = changePwForm;
+  demoEditorBind('dm_chung');
+  $('#dmSave').onclick = async () => {
+    const b = $('#dmSave'); b.disabled = true;
+    const r = await api('adminSaveDemoChung', demoEditorValue('dm_chung')).catch(() => ({ ok: false, message: 'Lỗi kết nối' }));
+    b.disabled = false;
+    if (!r.ok) return toast(r.message, true);
+    OV.demo_chung = demoEditorValue('dm_chung');
+    toast(r.demos.length ? 'Đã lưu ' + r.demos.length + ' webapp mẫu — trang chung cập nhật ngay' : 'Đã xóa — trang chung sẽ dùng link demo của các khóa đang mở');
+  };
 }
 
 /* ================= mã giảm giá (chỉ admin thấy) ================= */
@@ -1305,8 +1364,7 @@ function courseForm(c) {
       f('c_max', 'Số chỗ tối đa (0 = không giới hạn)', c.so_cho_toi_da, 'number', 'min="0"') + '</div>' +
     '<label for="c_mota">Mô tả ngắn</label><textarea id="c_mota">' + esc(c.mo_ta) + '</textarea>' +
     sec('👀 Link webapp mẫu (người xem bấm để thấy kết quả thực tế)', 's-teal') +
-    '<textarea id="c_demo" rows="3" style="font-family:Consolas,monospace;font-size:13px" placeholder="Webapp quản lý lớp học | https://script.google.com/macros/s/.../exec">' + esc(c.link_demo) + '</textarea>' +
-    '<div class="muted" style="font-size:12.5px;margin-top:4px">Mỗi dòng: <code>Tên hiển thị | link</code> (hoặc chỉ link). Hiện nổi bật trên trang đăng ký và trong email xác nhận. Đổi lúc nào cũng được, mỗi khóa một bộ link riêng.</div>' +
+    demoEditor('c_demo', c.link_demo, 'Gắn bao nhiêu app cũng được — mỗi app một nút “▶ Tên app” trên trang đăng ký, trong email xác nhận và trên slide (<code>{{ds_demo}}</code>). Bấm ↗ để mở thử link.') +
     sec('📅 Lịch học (các buổi)', 's-green') +
     '<div id="srows">' + rows.map(rowHtml).join('') + '</div>' +
     '<button type="button" class="small ghost" id="s_add" style="margin-top:6px">＋ Thêm buổi</button> ' +
@@ -1342,7 +1400,7 @@ function courseForm(c) {
     f('c_note', 'Ghi chú nội bộ', c.ghi_chu) +
     '<div class="act"><button class="ghost" id="x">Hủy</button><button class="primary" id="s">' + (isNew ? 'Tạo khóa' : 'Lưu') + '</button></div>');
   addClearButtons(document.querySelector('.modal'));
-  $('#x').onclick = closeModal;
+  $('#x').onclick = closeModal; demoEditorBind('c_demo');
 
   const money = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
   const lichText = () => [...document.querySelectorAll('.srow')].map(r => {
@@ -1439,7 +1497,7 @@ function courseForm(c) {
       course_id: isNew ? '' : c.course_id, ma_ngan: $('#c_ngan').value, ma_thanh_toan: $('#c_pay').value, ten_khoa: $('#c_ten').value, mo_ta: $('#c_mota').value,
       lich_hoc: lich, ngay_khai_giang: m ? m[1] : '', gio_bat_dau: m ? m[2] : '', gio_ket_thuc: m ? m[3] : '',
       link_hoc: $('#c_link').value, hoc_phi: $('#c_fee').value, so_cho_toi_da: $('#c_max').value, uu_dai_som: $('#c_uu').value,
-      hoc_phi_som: '', han_gia_som: '', link_demo: $('#c_demo').value,
+      hoc_phi_som: '', han_gia_som: '', link_demo: demoEditorValue('c_demo'),
       banner_file_id: $('#c_ban').value, banner_vuong_id: $('#c_banv').value, anh_giang_vien: $('#c_gv').value,
       folder_id: $('#c_fol').value, link_tai_lieu: $('#c_docs').value.trim(), ghi_chu: $('#c_note').value, yeu_cau: $('#c_yc').value,
       coupons: coupons()
