@@ -50,6 +50,13 @@
   .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s infinite; }
   @keyframes pulse { 0%,100% { opacity: .25 } 50% { opacity: 1 } }
   .done { text-align: center; }
+  .mailbox { text-align: left; background: #eef6ff; border: 2px solid #b9d6f7; border-radius: 16px; padding: 16px 18px; margin: 14px 0 12px; }
+  .mailbox h3 { margin: 0 0 8px; font-size: 18px; color: #174e8c; display: flex; gap: 8px; align-items: center; }
+  .mailbox .to { font-weight: 800; color: #231d19; word-break: break-all; }
+  .mailbox ol { margin: 8px 0 0; padding-left: 22px; } .mailbox li { margin: 5px 0; font-size: 14.5px; }
+  .mailbox .subj { display: inline-block; background: #fff; border: 1px dashed #8bb6e6; border-radius: 8px; padding: 2px 8px; font-weight: 700; }
+  .mailbox .mbtn { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; background: #1a73e8; color: #fff; text-decoration: none; font-weight: 800; padding: 10px 16px; border-radius: 10px; }
+  .paynote { background: #eef6ff; border: 1px solid #b9d6f7; color: #174e8c; border-radius: 12px; padding: 10px 14px; font-size: 14px; margin: 0 0 12px; }
   .done .big { font-size: 56px; line-height: 1; margin-bottom: 8px; }
   .course-item { display: block; text-decoration: none; color: inherit; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-top: 10px; }
   .course-item:hover { border-color: var(--accent); }
@@ -462,6 +469,7 @@ function compactHeader() {
 }
 
 function viewPay(r) {
+  window.REG_EMAIL = r.email || "";
   store(KEY, r.reg_id);
   app.innerHTML = compactHeader() + '<div class="card paycard">' + stepBar(3) +
     '<h2 style="margin-bottom:4px">Thanh toán học phí · ' + esc(r.amount_text) + (r.gia_goc_text ? ' <s class="old">' + esc(r.gia_goc_text) + '</s>' : '') + '</h2>' +
@@ -475,6 +483,7 @@ function viewPay(r) {
       '<div class="phint" id="phint">Hệ thống tự xác nhận khi tiền về, thường chỉ trong vài chục giây. Bạn không cần bấm gì thêm.</div>' +
     '</div>' +
     '<div class="msg info show" style="margin-top:0">Giữ <b>đúng nội dung chuyển khoản</b> để hệ thống tự xác nhận.</div>' +
+    '<div class="paynote">📧 Sau khi chuyển khoản thành công, hãy <b>vào email ' + esc(r.email) + '</b> để xem thư <b>xác nhận đăng ký khóa học thành công</b> (kèm link vào lớp). Nhớ xem cả mục Spam / Quảng cáo.</div>' +
     '<div class="row"><span>Ngân hàng</span><b>' + esc(r.bank) + '</b></div>' +
     copyRow('Số tài khoản', r.account) +
     '<div class="row"><span>Chủ tài khoản</span><b>' + esc(r.holder) + '</b></div>' +
@@ -530,12 +539,32 @@ function startPolling(regId) {
     if (Date.now() - started > 30 * 60 * 1000) {   // ngừng hỏi sau 30 phút
       clearInterval(pollTimer); clearInterval(progTimer);
       const m = document.getElementById('m');
-      if (m) msg(m, 'Chưa nhận được thanh toán. Nếu bạn đã chuyển khoản, email xác nhận sẽ tự đến khi tiền về; bạn có thể đóng trang này.', 'info');
+      if (m) msg(m, 'Chưa nhận được thanh toán. Nếu bạn đã chuyển khoản, thư xác nhận đăng ký thành công sẽ tự gửi tới email ' + (window.REG_EMAIL || 'đăng ký') + ' khi tiền về — hãy vào email kiểm tra (cả mục Spam / Quảng cáo). Bạn có thể đóng trang này.', 'info');
       return;
     }
     try { const r = await call('checkPaid', regId); if (r.ok && r.paid) finishProgress(r); }
     catch (e) { /* thử lại lần sau */ }
   }, 4000);
+}
+
+/** Hộp nhắc người học vào email đăng ký xem thư xác nhận (kèm link vào lớp) */
+function mailBox(email) {
+  const e = String(email || '').toLowerCase(), dom = e.split('@')[1] || '';
+  const tieuDe = '🎉 Cảm ơn bạn đã đăng ký – ' + (course.ten_khoa || '');
+  let link = '', ten = '';
+  if (/^(gmail|googlemail)\.com$/.test(dom)) { link = 'https://mail.google.com/mail/u/0/#search/' + encodeURIComponent('"Cảm ơn bạn đã đăng ký"'); ten = 'Mở Gmail'; }
+  else if (/^(outlook|hotmail|live|msn)\./.test(dom)) { link = 'https://outlook.live.com/mail/0/'; ten = 'Mở Outlook'; }
+  else if (/^(yahoo|ymail)\./.test(dom)) { link = 'https://mail.yahoo.com/'; ten = 'Mở Yahoo Mail'; }
+  return '<div class="mailbox">' +
+    '<h3>📧 Vào email đăng ký để xem thư xác nhận</h3>' +
+    '<div>Đăng ký khóa học của bạn đã được <b>xác nhận thành công</b>. Thư xác nhận vừa được gửi tới <span class="to">' + esc(email) + '</span>.</div>' +
+    '<ol>' +
+      '<li>Mở hộp thư của email trên, tìm thư có tiêu đề <span class="subj">' + esc(tieuDe) + '</span></li>' +
+      '<li>Trong thư có <b>link vào lớp học (Google Meet)</b>, lịch học và những thứ cần chuẩn bị. Hãy <b>giữ lại thư này</b> để vào lớp đúng giờ.</li>' +
+      '<li>Chưa thấy thư sau 5 phút? Xem mục <b>Spam / Thư rác</b>, <b>Quảng cáo / Promotions</b> và bấm “Không phải spam” để nhận các thông báo sau.</li>' +
+    '</ol>' +
+    (link ? '<a class="mbtn" href="' + link + '" target="_blank" rel="noopener">✉️ ' + ten + '</a>' : '') +
+  '</div>';
 }
 
 function viewDone(r) {
@@ -545,8 +574,7 @@ function viewDone(r) {
   app.innerHTML = compactHeader() + '<div class="card done">' +
     '<div class="big">🎉</div>' +
     '<h2>' + (r.already ? 'Bạn đã đăng ký khóa này rồi' : (r.free ? 'Đăng ký thành công!' : 'Thanh toán thành công!')) + '</h2>' +
-    '<p>' + (r.message ? esc(r.message) :
-      'Cảm ơn bạn! Email xác nhận kèm <b>link vào lớp</b> và ảnh khai giảng đã được gửi tới <b>' + esc(r.email) + '</b>. Nếu không thấy, hãy xem mục Spam/Quảng cáo.') + '</p>' +
+    (r.message ? '<p>' + esc(r.message) + '</p>' : '') + mailBox(r.email) +
     '<p class="muted" style="margin-bottom:0">Hẹn gặp bạn ' + esc(course.ngay) + ' lúc ' + esc(course.gio) + ((course.lich || []).length > 1 ? ' (buổi 1 / ' + course.lich.length + ' buổi)' : '') + '.</p>' +
     (course.banner ? '<div class="dbanner"><img src="' + esc(course.banner) + '" alt="Ảnh khai giảng">' +
       '<p class="muted" style="font-size:13.5px;margin:10px 0 8px">Rủ thêm bạn bè, đồng nghiệp cùng học? Tải ảnh khai giảng về để chia sẻ nhé!</p>' +
