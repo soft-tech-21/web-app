@@ -220,7 +220,7 @@ function courseHeader() {
     '<div class="meta">' +
       ((course.lich || []).length > 1 ? '' : '<span>📅</span><b>' + esc(course.ngay) + '</b><span>⏰</span><b>' + esc(course.gio) + ' (giờ Việt Nam)</b>') +
       '<span>💳</span><b>' + priceHtml(course) + '</b>' +
-      (course.con_cho != null ? '<span>👥</span><b>Còn ' + course.con_cho + ' chỗ</b>' : '') +
+      (fewSeats(course) ? '<span>🔥</span><b style="color:#b3261e">Chỉ còn ' + course.con_cho + ' chỗ</b>' : '') +
     '</div>' + earlyBox(course) + demoBox(course) + '</div></div>';
 }
 
@@ -273,10 +273,14 @@ function startCountdowns() {
   tick(); clearInterval(window.__cd); window.__cd = setInterval(tick, 30000);
 }
 
+/** Chỉ báo số chỗ khi sắp hết (≤ 10 chỗ): lớp còn trống nhiều thì ẩn, tránh người xem tưởng chưa ai đăng ký */
+const NGUONG_CHO = 10;
+function fewSeats(c) { return c && c.so_cho && c.con_cho != null && c.con_cho > 0 && c.con_cho <= NGUONG_CHO; }
+
 function courseItem(c) {
   const col = colors(c.course_id)[0], dm = dayMonth(c.ngay);
   const pct = c.so_cho ? Math.max(4, Math.round((c.so_cho - c.con_cho) / c.so_cho * 100)) : 0;
-  const seats = c.so_cho ? '<div class="seat"><i style="width:' + pct + '%;background:' + grad(c.course_id) + '"></i></div>' : '';
+  const seats = fewSeats(c) ? '<div class="seat"><i style="width:' + pct + '%;background:' + grad(c.course_id) + '"></i></div>' : '';
   const href = esc(BASE_URL + '?course=' + encodeURIComponent(c.course_id));
   const demos = c.demos || [];
   return '<div class="citem"><a class="cmain" href="' + href + '">' +
@@ -288,7 +292,7 @@ function courseItem(c) {
     '<a class="cmain" href="' + href + '">' +
     '<div class="bot"><div class="chips"><span>⏰ ' + esc(c.gio) + '</span><span>💻 Trực tuyến</span>' +
       ((c.lich || []).length > 1 ? '<span>🗓️ ' + c.lich.length + ' buổi</span>' : '') +
-      (c.con_cho != null ? '<span>👥 Còn ' + c.con_cho + ' chỗ</span>' : '') + '</div>' + seats +
+      (fewSeats(c) ? '<span style="color:#b3261e;font-weight:800">🔥 Chỉ còn ' + c.con_cho + ' chỗ</span>' : '') + '</div>' + seats +
       (c.gia_goc ? '<div class="ebadge">🏷️ Giảm ' + (c.giam_pct || '') + '% nếu đăng ký đến hết ' + esc(c.han_gia_som_text) + '</div>' : '') +
       '<div class="cta"><b style="font-size:18px;color:' + col + '">' + priceHtml(c) + '</b>' +
       '<span class="go" style="background:' + grad(c.course_id) + '">Đăng ký ngay →</span></div></div></a></div>';
