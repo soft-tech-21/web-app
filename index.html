@@ -29,7 +29,8 @@
 const CAU_HINH = {
   API: window.API_URL || '',      // lấy từ config.js
   TEN_GV: 'Nguyễn Hoàng Vũ',
-  ANH_GV: 'anh-giang-vien.jpg',   // ảnh người hướng dẫn: tên file đặt cùng thư mục với index.html (đúng chữ hoa/thường), hoặc link ảnh đầy đủ https://…
+  ANH_GV: 'anh-giang-vien.jpg',
+  NGUONG_CHO: 10,   // chỉ hiện “🔥 Chỉ còn N chỗ” khi lớp còn từ N chỗ trở xuống; còn nhiều chỗ thì ẩn   // ảnh người hướng dẫn: tên file đặt cùng thư mục với index.html (đúng chữ hoa/thường), hoặc link ảnh đầy đủ https://…
   HOC_PHI: '1.000.000đ',     // hiện khi chưa tải được lịch; có lịch thì lấy học phí thật của các lớp
   LINK_TRANG: 'https://soft-tech-21.github.io/web-app/',
   DEMO: '',          // để trống = lấy danh sách webapp mẫu từ trang quản trị (Thiết lập → Webapp mẫu). Muốn ghi cứng: 'App trắc nghiệm | https://…\nApp quản lý lớp | https://…'
@@ -59,6 +60,11 @@ const CAU_HINH = {
   .chip { background: #fff; color: var(--ink); border-radius: 12px; padding: 7px 12px; font-weight: 700; font-size: 14px; display: inline-flex; gap: 8px; align-items: center; box-shadow: 0 4px 14px rgba(80,25,5,.18); }
   .ic { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #fff; }
   .ic.gas { background: #2f6fd0; } .ic.ai { background: #231d19; border-radius: 9px 9px 9px 2px; }
+  html { scroll-behavior: smooth; } #lich { scroll-margin-top: 12px; }
+  .hcta { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; } .hcta .price { margin-top: 0; }
+  .hgo { display: inline-flex; align-items: center; gap: 8px; background: #231d19; color: #fff3b0; text-decoration: none; font-weight: 800; font-size: 17px; padding: 13px 20px; border-radius: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.28); transition: transform .12s; }
+  .hgo:hover { transform: translateY(-2px); } .hgo span { display: inline-block; animation: bob 1.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(3px); } }
   .price { margin-top: 16px; display: inline-flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; background: #fff7d6; color: #6b4300; border-radius: 14px; padding: 10px 16px; box-shadow: 0 4px 14px rgba(80,25,5,.18); }
   .price b { font-size: 22px; color: var(--ac2); } .price span { font-size: 14px; font-weight: 600; }
   .gv { text-align: center; }
@@ -151,7 +157,7 @@ const CAU_HINH = {
     .gv img, .gv .gvi { width: 72px; height: 72px; margin: 0; border-width: 3px; font-size: 26px; flex: none; }
     .demo { grid-template-columns: 1fr; } .mock { display: none; }
     .learn { grid-template-columns: 1fr; }
-    .why, .jobp { grid-template-columns: 1fr; } .jobs { flex-wrap: nowrap; } .pitch { font-size: 16px; }
+    .hgo { width: 100%; justify-content: center; } .why, .jobp { grid-template-columns: 1fr; } .jobs { flex-wrap: nowrap; } .pitch { font-size: 16px; }
     h2 small { margin-left: 0; width: 100%; }
   }
 </style>
@@ -170,7 +176,7 @@ const CAU_HINH = {
         <span class="chip"><span class="ic gas">&lt;/&gt;</span>Google Apps Script</span>
         <span class="chip">💻 Học online qua Google Meet</span>
       </div>
-      <div class="price"><b id="hp"></b><span id="ud"></span></div>
+      <div class="hcta"><div class="price"><b id="hp"></b><span id="ud"></span></div><a class="hgo" href="#lich">📅 Xem lịch &amp; đăng ký <span>↓</span></a></div>
     </div>
     <div class="gv"><img id="gvImg" alt="Người hướng dẫn" hidden><span class="gvi" id="gvIni" hidden></span><div><small>Người hướng dẫn</small><b id="gv"></b></div></div>
   </div>
@@ -205,7 +211,7 @@ const CAU_HINH = {
     </div>
   </section>
 
-  <section>
+  <section id="lich">
     <h2>📅 Lịch khai giảng <small id="upd"></small></h2>
     <div class="list" id="list"><div class="skel"></div><div class="skel"></div></div>
   </section>
@@ -393,7 +399,7 @@ const CAU_HINH = {
       const full = k.so_cho && k.con_cho === 0;
       return '<article class="card">' +
         '<div class="badges">' + (k.giam_toi_da ? '<span class="bdg hot">🔥 Đăng ký sớm giảm đến ' + k.giam_toi_da + '%</span>' : '') +
-          (k.so_cho ? (full ? '<span class="bdg hot">Hết chỗ</span>' : '<span class="bdg gold">Còn ' + k.con_cho + '/' + k.so_cho + ' chỗ</span>') : '') +
+          (k.so_cho ? (full ? '<span class="bdg hot">Hết chỗ</span>' : (k.con_cho <= (CAU_HINH.NGUONG_CHO || 10) ? '<span class="bdg hot">🔥 Chỉ còn ' + k.con_cho + ' chỗ</span>' : '')) : '') +
           '<span class="bdg">' + k.so_buoi + ' buổi online</span></div>' +
         '<h3><a data-i="' + i + '" href="#">' + esc(k.ten_khoa) + '</a></h3>' +
         '<div class="when"><div class="d">🗓 Khai giảng</div><div class="dt">' + esc(shortDay(k.khai_giang, true)) + '</div>' +
